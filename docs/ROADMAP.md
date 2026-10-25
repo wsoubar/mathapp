@@ -36,12 +36,13 @@
 **Aceite:** fase iniciada conforme solicitação. Os motores genéricos estão implementados e testados, mas não são calculadoras legais validadas nem têm páginas públicas; acesso às fontes oficiais, parâmetros anuais/vigentes e revisão especializada seguem pendentes. Ver `LEGAL_RULES_STATUS.md`.
 
 ## Fase 5 — Qualidade e publicação (semana 12)
-- [ ] Auditoria de acessibilidade, mobile e desempenho.
-- [ ] SEO, sitemap, metadados e conteúdo explicativo.
-- [ ] Exportação de resultados em PDF (sem incluir dados além dos necessários).
-- [ ] Testes E2E e regressão; revisão de parâmetros legais e fontes.
-- [ ] Deploy e monitoramento sem coleta desnecessária de dados.
-**Aceite:** versão 1.0 pronta, documentação e limitações públicas.
+- [x] Auditoria automatizada WCAG A/AA nas páginas públicas, revisão visual em 390/768/1440 px e correções de contraste/overflow; páginas pré-renderizadas sem mídia externa pesada.
+- [x] SEO básico, sitemap, robots, canonical configurável e metadados por página.
+- [x] Impressão do resultado para salvar localmente em PDF, sem envio dos dados a serviço externo.
+- [x] Testes E2E e regressão da homepage, seis calculadoras, validação/reset, PDF e sitemap/robots.
+- [ ] Revisão de parâmetros legais e fontes oficiais (adiada a pedido do usuário; acesso da rede ainda exige publicação da configuração).
+- [ ] Deploy e monitoramento sem coleta desnecessária de dados — pendente de destino/domínio e projeto de hospedagem configurados.
+**Aceite:** verificação técnica local concluída; a fase permanece incompleta até validar as regras legais após a revisão adiada e configurar/publicar em hospedagem com monitoramento.
 
 ## Regras de gestão
 Não iniciar fase seguinte sem revisar a anterior. Separar funcionalidade concluída de regra legal validada. Mudanças de escopo devem atualizar este roadmap.

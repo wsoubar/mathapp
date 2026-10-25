@@ -27,3 +27,8 @@ Os motores aritméticos iniciais estão em `src/calculators/labor/`. Ainda não 
 
 ## Fase avançada
 Os módulos iniciais de rescisão e seguro-desemprego também estão em formato genérico e parametrizado. Eles não definem direitos, elegibilidade ou tabelas legais. O IR anual será mantido distinto do cálculo mensal de IRRF. Nenhum módulo trabalhista ou tributário da Fase 3/4 deve ser exposto como cálculo legal antes da verificação das fontes oficiais e revisão especializada; consulte [`docs/LEGAL_RULES_STATUS.md`](docs/LEGAL_RULES_STATUS.md).
+
+## SEO, PDF e implantação
+O site gera `sitemap.xml` e `robots.txt`. Configure `NEXT_PUBLIC_SITE_URL` com o domínio canônico ao implantar; localmente usa `localhost`, e no Vercel usa `VERCEL_URL` como fallback. Nas páginas de resultado, “Imprimir ou salvar em PDF” abre a impressão do navegador; escolha “Salvar como PDF” para manter o arquivo local. Nenhum resultado é enviado a um serviço externo.
+
+A homepage e as seis páginas públicas passaram pela auditoria automatizada WCAG A/AA usada no projeto. A impressão para PDF foi verificada no navegador. A implantação e a revisão jurídica das fases 3–4 continuam pendentes; veja o roadmap e o estado das fontes oficiais.
