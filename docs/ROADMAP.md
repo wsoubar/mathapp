@@ -22,12 +22,12 @@
 **Aceite:** seis páginas publicáveis, cálculos puros, validação, memória de cálculo e testes de borda. Implementado; lint, typecheck, 25 testes unitários, build e respostas HTTP das seis páginas passaram. A inspeção visual automatizada ficou pendente porque o proxy bloqueou o download do Chromium para Playwright.
 
 ## Fase 3 — Núcleo trabalhista (semanas 6–9)
-- [ ] 13º salário.
-- [ ] Férias e abono pecuniário.
-- [ ] Salário líquido (INSS e IRRF).
-- [ ] Horas extras.
-- [ ] FGTS e multa rescisória.
-**Aceite:** cinco módulos reutilizáveis, competência/vigência explícitas, fontes oficiais verificadas e testes de cenários. Publicação condicionada à validação jurídica/contábil.
+- [ ] 13º salário — módulo aritmético genérico implementado; elegibilidade, avos, incidências e regras legais aguardam verificação oficial.
+- [ ] Férias e abono pecuniário — módulo parametrizado implementado; direitos, limites e divisores aguardam verificação oficial.
+- [ ] Salário líquido (INSS e IRRF) — motor genérico implementado; tabelas oficiais não foram embutidas e precisam ser verificadas/versionadas.
+- [ ] Horas extras — cálculo parametrizado implementado; adicional aplicável e reflexos dependem de fonte e convenção confirmadas.
+- [ ] FGTS e multa rescisória — depósito parametrizado implementado; taxa legal, saldo acumulado e multa permanecem sem validação.
+**Aceite:** cinco módulos aritméticos e testes foram criados, mas a fase permanece incompleta: fontes oficiais e parâmetros vigentes não puderam ser acessados (HTTP 403 do proxy). Módulos não estão publicados em páginas. Revisão jurídica/contábil também continua necessária. Ver `LEGAL_RULES_STATUS.md`.
 
 ## Fase 4 — Avançadas (semanas 10–11)
 - [ ] Rescisão CLT, reutilizando férias, 13º, FGTS e descontos; contemplar modalidades suportadas.

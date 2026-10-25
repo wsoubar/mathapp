@@ -21,3 +21,6 @@ A configuração de componentes segue o formato shadcn/ui em `components.json`, 
 
 ## Calculadoras do MVP
 As seis calculadoras da Fase 2 estão disponíveis em Utilidades (porcentagem e diferença entre datas), Financeiro (juros compostos, financiamento SAC/Price e projeção bruta de investimentos) e Veículos (comparação gasolina/etanol). Confira em cada tela as unidades, memória, premissas e limitações. Projeções financeiras são estimativas e não incluem automaticamente taxas, impostos ou inflação.
+
+## Fase trabalhista
+Os motores aritméticos iniciais estão em `src/calculators/labor/`. Ainda não são calculadoras legais publicáveis: fontes governamentais não puderam ser acessadas para verificar textos e tabelas vigentes. Consulte [`docs/LEGAL_RULES_STATUS.md`](docs/LEGAL_RULES_STATUS.md) antes de usar ou expor esses módulos.
