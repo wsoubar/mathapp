@@ -9,6 +9,11 @@ const pages = [
   '/financeiro/financiamento',
   '/financeiro/rendimento-investimentos',
   '/veiculos/gasolina-etanol',
+  '/trabalhista/decimo-terceiro',
+  '/trabalhista/ferias-abono',
+  '/trabalhista/salario-liquido',
+  '/trabalhista/horas-extras',
+  '/trabalhista/fgts',
 ];
 
 test('public pages have no automated WCAG A/AA violations', async ({ page }) => {

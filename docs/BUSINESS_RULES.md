@@ -28,6 +28,18 @@ O MathApp fornece simulações informativas; não substituir cálculo oficial, c
 - **Seguro-desemprego:** elegibilidade e valor estimado separados; não afirmar concessão.
 - **Imposto de Renda:** estimativa anual PF; ano-calendário e exercício; deduções, rendimentos e situações contempladas; não confundir com IRRF mensal.
 
+### Escopo implementado da Fase 3
+
+Consulta de fontes oficiais registrada em 2026-10-25; isso não constitui revisão jurídica/contábil independente. Os parâmetros carregados estão em `src/rules/br/labor/2026.ts` e as limitações detalhadas em [`LEGAL_RULES_STATUS.md`](LEGAL_RULES_STATUS.md).
+
+- **13º:** conta avos por data de admissão e critério de pelo menos 15 dias no mês. A página calcula apenas remuneração mensal fixa e vínculo ativo até dezembro; não estima desligamento, afastamentos, médias variáveis ou descontos.
+- **Férias/abono:** usa as faixas de dias por faltas injustificadas previstas na CLT e limita abono a 1/3. Restrito a período completo e remuneração mensal fixa; afastamentos e demais exceções não são inferidos.
+- **Salário líquido:** versão `BR-FOLHA-2026.1`, limitada às competências de 2026 e a uma remuneração mensal de empregado, doméstico ou avulso. Usa tabelas versionadas de INSS/IRRF, compara deduções informadas com desconto simplificado e aplica a redução de IRRF de 2026. Não cobre múltiplos vínculos nem outras situações especiais.
+- **Horas extras:** valida o piso de adicional de 50%; divisor e adicional superior precisam ser informados conforme jornada e norma aplicáveis. A transição semanal da EC 141/2026 está documentada, mas não é usada para inferir divisor.
+- **FGTS:** estima depósito mensal pela categoria (regra geral, aprendiz ou doméstico). A multa de 40% só pode ser estimada a partir do saldo de depósitos atualizado e informado pelo usuário; no vínculo doméstico, o recolhimento de 3,2% é mostrado como reserva compensatória separada.
+
+As páginas trabalhistas estão marcadas `noindex`, não entram no sitemap e ainda dependem de revisão independente antes de serem publicadas/indexadas como calculadoras legais.
+
 ## Fontes e atualização
 Para qualquer regra legal, registrar em arquivo versionado:
 ```text
@@ -35,7 +47,7 @@ id; jurisdição; assunto; início/fim de vigência;
 fonte oficial (URL e identificação normativa); data de consulta;
 responsável pela revisão; cenários de teste; limitações.
 ```
-Fontes a verificar conforme o tema: Receita Federal, Ministério do Trabalho e Emprego, Caixa/FGTS, eSocial, legislação federal e convenções aplicáveis. **Não há tabelas numéricas oficiais incorporadas neste documento**: consultar e validar as vigentes antes de codificar.
+Fontes a verificar conforme o tema: Receita Federal, Ministério do Trabalho e Emprego, Caixa/FGTS, eSocial, legislação federal e convenções aplicáveis. As tabelas incorporadas devem ter vigência, URL oficial e data de consulta no módulo de regras; consultar novamente antes de atualizar uma versão ou estender o período coberto.
 
 ## Critérios de aceite
 Testes normais, fronteiras, datas de transição e regressão; revisão independente de cálculos legais; mensagem de erro clara; nenhum dado sensível armazenado por padrão.

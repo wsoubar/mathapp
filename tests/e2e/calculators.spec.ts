@@ -19,6 +19,35 @@ test('all six MVP calculator pages accept defaults and present a result', async 
   }
 });
 
+test('Phase 3 labor calculators accept supported inputs and present a result', async ({ page }) => {
+  const calculators = [
+    { path: '/trabalhista/decimo-terceiro', title: 'Estimativa de 13º salário' },
+    { path: '/trabalhista/ferias-abono', title: 'Estimativa de férias e abono' },
+    { path: '/trabalhista/salario-liquido', title: 'Estimativa de salário líquido — 2026' },
+    { path: '/trabalhista/horas-extras', title: 'Estimativa de horas extras' },
+    { path: '/trabalhista/fgts', title: 'Estimativa de depósito e multa do FGTS' },
+  ];
+  for (const calculator of calculators) {
+    await page.goto(calculator.path);
+    await expect(page.getByRole('heading', { level: 1, name: calculator.title })).toBeVisible();
+    if (calculator.path.endsWith('/horas-extras')) await page.getByLabel('Divisor mensal de horas').fill('220');
+    await page.getByRole('button', { name: 'Calcular' }).click();
+    await expect(page.getByRole('heading', { name: 'Cálculo concluído' })).toBeVisible();
+    await expect(page.locator('.result-highlight strong')).not.toBeEmpty();
+  }
+});
+
+test('Phase 3 calculator pages do not overflow mobile, tablet, or desktop widths', async ({ page }) => {
+  for (const path of ['/trabalhista/decimo-terceiro', '/trabalhista/ferias-abono', '/trabalhista/salario-liquido', '/trabalhista/horas-extras', '/trabalhista/fgts']) {
+    for (const width of [390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+      expect(overflow, `${path} overflows at ${width}px`).toBe(false);
+    }
+  }
+});
+
 test('percentage calculator reports validation errors and reset clears a computed result', async ({ page }) => {
   await page.goto('/utilidades/porcentagem');
   await page.locator('#operation').selectOption('variation');

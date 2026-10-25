@@ -1,12 +1,13 @@
 import Decimal from 'decimal.js';
 import { overtimeInputSchema } from './schema';
 import type { OvertimeResult } from './types';
+import { brazilLaborRules2026 } from '@/rules/br/labor/2026';
 
 const cents = (value: Decimal) => value.toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
 const exact = (value: Decimal) => value.toSignificantDigits(24).toString();
 const display = (value: Decimal) => cents(value).toFixed(2);
 
-/** Calculates an estimate using only wage, hours divisor and premium supplied by the user. */
+/** Calculates gross overtime with the verified 50% floor; divisor and any higher premium remain user supplied. */
 export function calculateOvertime(rawInput: unknown): OvertimeResult {
   const input = overtimeInputSchema.parse(rawInput);
   const salary = new Decimal(input.wageMode === 'hourly' ? input.hourlyWage.replace(',', '.') : input.monthlySalary.replace(',', '.'));
@@ -37,13 +38,12 @@ export function calculateOvertime(rawInput: unknown): OvertimeResult {
       'Valores intermediários mantêm precisão decimal; apenas o total final é arredondado a centavos por half-up.',
     ],
     warnings: [
-      'Estimativa informativa. Confirme o adicional, divisor e método de apuração na legislação, acordo ou convenção coletiva aplicável.',
+      'O adicional mínimo de 50% foi aplicado como piso legal; norma coletiva pode prever percentual superior.',
       'Não considera adicional noturno, banco de horas, compensações, jornadas especiais, limites de jornada, reflexos ou descontos.',
-      'Fontes legais oficiais listadas ainda aguardam conferência direta; este resultado não valida conformidade jurídica.',
+      brazilLaborRules2026.overtime.limitations,
     ],
     sources: [
-      { citation: 'Constituição Federal de 1988, art. 7º, XVI', url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm', verification: 'pending' },
-      { citation: 'Consolidação das Leis do Trabalho, art. 59, § 1º', url: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm', verification: 'pending' },
+      { citation: 'Constituição Federal de 1988, art. 7º, XVI; CLT, art. 59, § 1º', url: brazilLaborRules2026.overtime.urls[0], verification: 'verified' },
     ],
   };
 }

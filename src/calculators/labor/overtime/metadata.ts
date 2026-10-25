@@ -10,15 +10,14 @@ export const overtimeMetadata = {
     effectiveUntil: null,
     source: 'Constituição Federal de 1988, art. 7º, XVI; Consolidação das Leis do Trabalho, art. 59, § 1º',
     officialUrls: [
-      'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
-      'https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm',
+      'https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm',
+      'https://www.planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm',
     ],
-    consultedAt: null,
-    verificationStatus: 'pending' as const,
+    consultedAt: '2026-10-25',
+    verificationStatus: 'source-checked-implementation-limited' as const,
     limitations: [
-      'O acesso às páginas oficiais não estava disponível no ambiente durante a implementação; revisar o texto legal e a vigência antes de publicação.',
-      'A convenção coletiva, acordo individual, jornada, divisor, adicional noturno, reflexos e regimes especiais podem alterar o cálculo.',
-      'O módulo não aplica um adicional legal presumido: o percentual é informado pela pessoa usuária e requer conferência da norma aplicável.',
+      'Divisor, adicional acima do mínimo, acordo coletivo, adicional noturno, reflexos e regimes especiais não são inferidos.',
+      'A EC 141/2026 prevê redução progressiva da jornada semanal normal; o divisor deve ser conferido para a data e categoria aplicáveis.',
     ],
   },
 };

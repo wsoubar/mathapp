@@ -31,3 +31,6 @@ export function calculateThirteenth(rawInput: unknown): ThirteenthOutput {
     legalRuleStatus: 'pending-official-source-review',
   };
 }
+
+/** Rule-bound estimate for fixed monthly pay and an active contract through year-end. */
+export { calculateLegalThirteenth } from './calculate-legal';

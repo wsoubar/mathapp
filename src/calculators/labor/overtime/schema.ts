@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { brazilLaborRules2026 } from '@/rules/br/labor/2026';
 
 const decimalString = z.string().trim().max(80).regex(/^(?:\d+(?:[.,]\d+)?|[.,]\d+)$/, 'Informe um número positivo válido.');
 
@@ -27,8 +28,8 @@ export const overtimeInputSchema = z.discriminatedUnion('wageMode', [
     }
   }
   const premium = Number(input.premiumPercent.replace(',', '.'));
-  if (!Number.isFinite(premium) || premium < 0) {
-    context.addIssue({ code: 'custom', path: ['premiumPercent'], message: 'O adicional não pode ser negativo.' });
+  if (!Number.isFinite(premium) || premium < Number(brazilLaborRules2026.overtime.minimumPremiumPercent)) {
+    context.addIssue({ code: 'custom', path: ['premiumPercent'], message: 'O adicional não pode ser inferior ao mínimo de 50% previsto na CLT.' });
   }
 });
 

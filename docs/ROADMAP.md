@@ -8,7 +8,7 @@
 - [x] Configurar shadcn/ui (aliases e utilitário local), formulários, Zod, decimal.js, date-fns, Recharts.
 - [x] Criar design system de `VISUAL_DESIGN.md`, homepage, categorias, busca e layout responsivo.
 - [ ] Criar componentes de formulários, resultados, erros e memória de cálculo.
-- [x] Configurar Vitest, Playwright, lint, typecheck, CI e SEO básico. E2E Playwright configurado; execução local pendente de navegador por bloqueio de rede ao baixar Chromium.
+- [x] Configurar Vitest, Playwright, lint, typecheck, CI e SEO básico. E2E Playwright rodado e aprovado em 2026-10-25 após instalar Chromium localmente.
 - [x] Criar README e manter documentação atualizada.
 **Aceite:** homepage navegável; build e verificações passam; sem cálculos jurídicos inventados.
 
@@ -19,15 +19,15 @@
 - [x] Gasolina x etanol (comparação baseada em preços e eficiência informados).
 - [x] Financiamento (SAC e Price, taxas e premissas claras).
 - [x] Rendimento de investimentos (cenários e tributos somente quando suportados).
-**Aceite:** seis páginas publicáveis, cálculos puros, validação, memória de cálculo e testes de borda. Implementado; lint, typecheck, 25 testes unitários, build e respostas HTTP das seis páginas passaram. A inspeção visual automatizada ficou pendente porque o proxy bloqueou o download do Chromium para Playwright.
+**Aceite:** seis páginas publicáveis, cálculos puros, validação, memória de cálculo e testes de borda. Implementado; lint, typecheck, 25 testes unitários, build e respostas HTTP das seis páginas passaram. E2E foi executado em 2026-10-25 e aprovado; o bloqueio anterior para baixar Chromium foi resolvido neste ambiente.
 
 ## Fase 3 — Núcleo trabalhista (semanas 6–9)
-- [ ] 13º salário — módulo aritmético genérico implementado; elegibilidade, avos, incidências e regras legais aguardam verificação oficial.
-- [ ] Férias e abono pecuniário — módulo parametrizado implementado; direitos, limites e divisores aguardam verificação oficial.
-- [ ] Salário líquido (INSS e IRRF) — motor genérico implementado; tabelas oficiais não foram embutidas e precisam ser verificadas/versionadas.
-- [ ] Horas extras — cálculo parametrizado implementado; adicional aplicável e reflexos dependem de fonte e convenção confirmadas.
-- [ ] FGTS e multa rescisória — depósito parametrizado implementado; taxa legal, saldo acumulado e multa permanecem sem validação.
-**Aceite:** cinco módulos aritméticos e testes foram criados, mas a fase permanece incompleta: fontes oficiais e parâmetros vigentes não puderam ser acessados (HTTP 403 do proxy). Módulos não estão publicados em páginas. Revisão jurídica/contábil também continua necessária. Ver `LEGAL_RULES_STATUS.md`.
+- [ ] 13º salário — regra versionada e estimativa implementadas para remuneração fixa com vínculo ativo até dezembro; exceções e revisão especializada pendentes.
+- [ ] Férias e abono pecuniário — faixas legais, limite de abono e estimativa bruta implementados para período completo e remuneração fixa; exceções e revisão especializada pendentes.
+- [ ] Salário líquido (INSS e IRRF) — tabelas oficiais 2026 versionadas e motor mensal limitado implementados; categorias e situações especiais e revisão especializada pendentes.
+- [ ] Horas extras — adicional mínimo oficial de 50% implementado; divisor informado, transição da EC 141/2026, convenções e reflexos fora da implementação atual.
+- [ ] FGTS e multa rescisória — taxas versionadas por categoria e multa parametrizada por saldo atualizado informado; validação de rubricas e revisão especializada pendentes.
+**Aceite:** fontes oficiais consultadas e registradas; cinco motores limitados, rotas e testes implementados. Lint, typecheck, testes unitários, build e E2E passaram. As rotas ainda estão `noindex` e fora do sitemap. A fase permanece incompleta até cobrir as transições/exceções restantes e obter revisão jurídica/contábil independente. Ver `LEGAL_RULES_STATUS.md`.
 
 ## Fase 4 — Avançadas (semanas 10–11)
 - [ ] Rescisão CLT — agregador genérico de rubricas informadas implementado; regras e modalidades legais aguardam fonte oficial.

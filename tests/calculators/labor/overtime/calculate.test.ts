@@ -7,7 +7,7 @@ describe('calculateOvertime', () => {
     expect(result.hourlyBase).toBe('20.00');
     expect(result.premiumPerHour).toBe('10.00');
     expect(result.overtimeTotal).toBe('300.00');
-    expect(result.warnings.some((warning) => warning.includes('acordo ou convenção coletiva'))).toBe(true);
+    expect(result.warnings.some((warning) => warning.includes('acordo/convenção'))).toBe(true);
   });
 
   it('derives the hourly base from salary and an explicit divisor', () => {
@@ -18,13 +18,17 @@ describe('calculateOvertime', () => {
   });
 
   it('rounds only the final amount to cents using half-up', () => {
-    const result = calculateOvertime({ wageMode: 'hourly', hourlyWage: '0.05', overtimeHours: '1', premiumPercent: '10' });
-    expect(result.overtimeTotal).toBe('0.06');
+    const result = calculateOvertime({ wageMode: 'hourly', hourlyWage: '0.05', overtimeHours: '1', premiumPercent: '50' });
+    expect(result.overtimeTotal).toBe('0.08');
   });
 
-  it('accepts zero overtime and does not impose a universal premium', () => {
-    const result = calculateOvertime({ wageMode: 'hourly', hourlyWage: '30', overtimeHours: '0', premiumPercent: '0' });
+  it('accepts zero overtime at the statutory minimum premium', () => {
+    const result = calculateOvertime({ wageMode: 'hourly', hourlyWage: '30', overtimeHours: '0', premiumPercent: '50' });
     expect(result.overtimeTotal).toBe('0.00');
+  });
+
+  it('rejects a premium below the statutory floor', () => {
+    expect(() => calculateOvertime({ wageMode: 'hourly', hourlyWage: '20', overtimeHours: '1', premiumPercent: '49.99' })).toThrow();
   });
 
   it('rejects invalid negative wages, hours or premium', () => {

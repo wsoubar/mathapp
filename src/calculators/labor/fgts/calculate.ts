@@ -46,3 +46,6 @@ export function calculateFgtsEstimate(rawInput: unknown): FgtsEstimate {
     ],
   };
 }
+
+/** Rule-bound monthly estimate and optional termination fine from an updated account balance. */
+export { calculateLegalFgts } from './calculate-legal';

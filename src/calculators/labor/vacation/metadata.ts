@@ -1,7 +1,9 @@
 export const vacationMetadata = {
   slug: 'ferias-abono',
-  title: 'Estimativa parametrizada de férias e abono',
+  title: 'Estimativa de férias adquiridas e abono',
   category: 'Trabalhista',
-  description: 'Operação aritmética bruta com parâmetros fornecidos pelo usuário; não determina direitos ou valores legais.',
-  ruleStatus: 'not-verified' as const,
+  description: 'Estimativa para período completo, remuneração mensal fixa e faltas injustificadas informadas.',
+  ruleStatus: 'source-checked-implementation-limited' as const,
+  consultedAt: '2026-10-25',
+  limitations: ['Não cobre férias proporcionais, perda do direito por afastamentos, médias variáveis, descontos ou situações especiais.'],
 };

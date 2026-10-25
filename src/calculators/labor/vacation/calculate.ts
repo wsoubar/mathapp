@@ -38,3 +38,6 @@ export function calculateVacationEstimate(rawInput: unknown): VacationEstimate {
     ruleReference: { status: 'not-verified', jurisdiction: 'BR', checkedOn: '2026-10-25' },
   };
 }
+
+/** Rule-bound estimate for a complete acquired period and fixed monthly remuneration. */
+export { calculateLegalVacation } from './calculate-legal';

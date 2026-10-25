@@ -1,0 +1,137 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import { z } from 'zod';
+import { calculateLegalFgts } from '@/calculators/labor/fgts/calculate-legal';
+import { legalFgtsSchema } from '@/calculators/labor/fgts/legal-schema';
+import { calculateOvertime } from '@/calculators/labor/overtime/calculate';
+import { overtimeInputSchema } from '@/calculators/labor/overtime/schema';
+import { calculateBrazilSalaryNet2026 } from '@/calculators/labor/salary/calculate-brazil-2026';
+import { brazilSalaryNet2026Schema } from '@/calculators/labor/salary/brazil-2026-schema';
+import { calculateLegalThirteenth } from '@/calculators/labor/thirteenth/calculate-legal';
+import { legalThirteenthSchema } from '@/calculators/labor/thirteenth/legal-schema';
+import { calculateLegalVacation } from '@/calculators/labor/vacation/calculate-legal';
+import { legalVacationSchema } from '@/calculators/labor/vacation/legal-schema';
+import { PrintResultButton } from './print-result-button';
+
+type Field = { name: string; label: string; type?: 'number' | 'date' | 'select'; defaultValue: string; min?: string; step?: string; options?: Array<[string, string]>; hint?: string };
+type FormValues = Record<string, string>;
+const definitions: Record<string, { fields: Field[]; schema: z.ZodType; calculate: (input: unknown) => unknown; amount: (result: Record<string, unknown>) => string; label: string }> = {
+  'decimo-terceiro': {
+    fields: [
+      { name: 'admissionDate', label: 'Data de admissão', type: 'date', defaultValue: '2026-01-01' },
+      { name: 'referenceYear', label: 'Ano de referência', type: 'number', min: '2000', defaultValue: '2026' },
+      { name: 'decemberRemuneration', label: 'Remuneração mensal de dezembro (R$)', type: 'number', min: '0.01', step: '0.01', defaultValue: '5000' },
+      { name: 'advancePaid', label: 'Adiantamento já recebido (R$)', type: 'number', min: '0', step: '0.01', defaultValue: '0' },
+    ],
+    schema: legalThirteenthSchema,
+    calculate: calculateLegalThirteenth,
+    amount: (result) => `R$ ${String(result.estimatedBalance)}`,
+    label: 'Saldo bruto estimado',
+  },
+  'ferias-abono': {
+    fields: [
+      { name: 'monthlyRemuneration', label: 'Remuneração mensal de referência (R$)', type: 'number', min: '0.01', step: '0.01', defaultValue: '5000', hint: 'Use a remuneração fixa; médias de variáveis não são apuradas.' },
+      { name: 'unjustifiedAbsences', label: 'Faltas injustificadas no período aquisitivo', type: 'number', min: '0', defaultValue: '0' },
+      { name: 'abonoDays', label: 'Dias convertidos em abono pecuniário', type: 'number', min: '0', defaultValue: '0' },
+    ],
+    schema: legalVacationSchema,
+    calculate: calculateLegalVacation,
+    amount: (result) => `R$ ${String(result.grossEstimate)}`,
+    label: 'Total bruto estimado',
+  },
+  'salario-liquido': {
+    fields: [
+      { name: 'competence', label: 'Competência', type: 'select', defaultValue: '2026-10', options: Array.from({ length: 12 }, (_, index) => { const month = String(index + 1).padStart(2, '0'); return [`2026-${month}`, `${month}/2026`]; }) },
+      { name: 'grossSalary', label: 'Salário bruto mensal (R$)', type: 'number', min: '0', step: '0.01', defaultValue: '5000' },
+      { name: 'dependents', label: 'Dependentes para dedução do IRRF', type: 'number', min: '0', defaultValue: '0' },
+      { name: 'otherLegalDeductions', label: 'Outras deduções legais informadas (R$)', type: 'number', min: '0', step: '0.01', defaultValue: '0', hint: 'Informe apenas deduções elegíveis; o MathApp não confirma sua natureza legal.' },
+      { name: 'otherPayrollDeductions', label: 'Outros descontos em folha (R$)', type: 'number', min: '0', step: '0.01', defaultValue: '0' },
+    ],
+    schema: brazilSalaryNet2026Schema,
+    calculate: calculateBrazilSalaryNet2026,
+    amount: (result) => `R$ ${String(result.netSalaryEstimate)}`,
+    label: 'Salário líquido estimado',
+  },
+  'horas-extras': {
+    fields: [
+      { name: 'monthlySalary', label: 'Salário mensal (R$)', type: 'number', min: '0.01', step: '0.01', defaultValue: '5000' },
+      { name: 'monthlyHoursDivisor', label: 'Divisor mensal de horas', type: 'number', min: '0.01', step: '0.01', defaultValue: '', hint: 'Confira o divisor aplicável no contrato, na jornada e na norma coletiva.' },
+      { name: 'overtimeHours', label: 'Quantidade de horas extras', type: 'number', min: '0', step: '0.01', defaultValue: '2' },
+      { name: 'premiumPercent', label: 'Adicional (%) — mínimo 50%', type: 'number', min: '50', step: '0.01', defaultValue: '50' },
+    ],
+    schema: overtimeInputSchema,
+    calculate: calculateOvertime,
+    amount: (result) => `R$ ${String(result.overtimeTotal)}`,
+    label: 'Valor bruto estimado',
+  },
+  fgts: {
+    fields: [
+      { name: 'competence', label: 'Competência', type: 'select', defaultValue: '2026-10', options: Array.from({ length: 12 }, (_, index) => { const month = String(index + 1).padStart(2, '0'); return [`2026-${month}`, `${month}/2026`]; }) },
+      { name: 'category', label: 'Categoria de vínculo', type: 'select', defaultValue: 'general', options: [['general', 'Empregado — regra geral'], ['apprentice', 'Aprendiz'], ['domestic', 'Empregado doméstico']] },
+      { name: 'remunerationBase', label: 'Base de remuneração no mês (R$)', type: 'number', min: '0', step: '0.01', defaultValue: '5000', hint: 'Inclua as parcelas que integram a base e, quando aplicável, o 13º salário da competência.' },
+      { name: 'termination', label: 'Situação de desligamento', type: 'select', defaultValue: 'none', options: [['none', 'Sem cálculo de multa'], ['without-cause', 'Dispensa sem justa causa']] },
+      { name: 'updatedDepositBalance', label: 'Depósitos FGTS atualizados com juros (R$)', type: 'number', min: '0', step: '0.01', defaultValue: '0', hint: 'Use o total do extrato da conta vinculada. Não informe somente salários ou depósitos sem atualização.' },
+    ],
+    schema: legalFgtsSchema,
+    calculate: calculateLegalFgts,
+    amount: (result) => `R$ ${String(result.monthlyDepositEstimate)}`,
+    label: 'Depósito mensal estimado',
+  },
+};
+
+function toInput(slug: string, values: FormValues) {
+  if (slug === 'decimo-terceiro') return { ...values, referenceYear: Number(values.referenceYear) };
+  if (slug === 'ferias-abono') return { ...values, unjustifiedAbsences: Number(values.unjustifiedAbsences), abonoDays: Number(values.abonoDays) };
+  if (slug === 'salario-liquido') return { ...values, dependents: Number(values.dependents) };
+  if (slug === 'horas-extras') return { wageMode: 'monthly', monthlySalary: values.monthlySalary, monthlyHoursDivisor: values.monthlyHoursDivisor, overtimeHours: values.overtimeHours, premiumPercent: values.premiumPercent };
+  return values;
+}
+
+export function LaborCalculatorForm({ slug }: { slug: string }) {
+  const definition = definitions[slug];
+  const [values, setValues] = useState<FormValues>(() => Object.fromEntries(definition.fields.map((field) => [field.name, field.defaultValue])));
+  const [result, setResult] = useState<Record<string, unknown> | null>(null);
+  const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError('');
+    setFieldErrors({});
+    setResult(null);
+    try {
+      const input = toInput(slug, values);
+      const parsed = definition.schema.parse(input);
+      setResult(definition.calculate(parsed) as Record<string, unknown>);
+    } catch (caught) {
+      if (caught instanceof z.ZodError) {
+        const first = caught.issues[0];
+        const field = first?.path[0];
+        if (typeof field === 'string') setFieldErrors({ [field]: first.message });
+        setError(first?.message ?? 'Confira os dados informados.');
+      } else {
+        setError(caught instanceof Error ? caught.message : 'Não foi possível calcular. Confira os dados.');
+      }
+    }
+  }
+
+  return <div className="calculator-layout">
+    <form className="calculator-form" onSubmit={submit} noValidate>
+      <h2>Seus dados</h2>
+      {definition.fields.map((field) => <div className="form-field" key={field.name}>
+        <label htmlFor={`labor-${field.name}`}>{field.label}</label>
+        {field.type === 'select' ? <select id={`labor-${field.name}`} value={values[field.name]} aria-invalid={Boolean(fieldErrors[field.name])} aria-describedby={fieldErrors[field.name] ? `labor-${field.name}-error` : field.hint ? `labor-${field.name}-hint` : undefined} onChange={(event) => setValues({ ...values, [field.name]: event.target.value })}>{field.options?.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select> : <input id={`labor-${field.name}`} type={field.type ?? 'number'} min={field.min} step={field.step ?? (field.type === 'date' ? undefined : '1')} value={values[field.name]} aria-invalid={Boolean(fieldErrors[field.name])} aria-describedby={fieldErrors[field.name] ? `labor-${field.name}-error` : field.hint ? `labor-${field.name}-hint` : undefined} onChange={(event) => setValues({ ...values, [field.name]: event.target.value })} />}
+        {field.hint && <small id={`labor-${field.name}-hint`}>{field.hint}</small>}
+        {fieldErrors[field.name] && <small id={`labor-${field.name}-error`} className="field-error" role="alert">{fieldErrors[field.name]}</small>}
+      </div>)}
+      <div className="form-actions"><button type="submit" className="primary-button">Calcular</button><button type="button" className="secondary-button" onClick={() => { setValues(Object.fromEntries(definition.fields.map((field) => [field.name, field.defaultValue]))); setResult(null); setError(''); setFieldErrors({}); }}>Limpar</button></div>
+    </form>
+    <section className="result-panel" aria-live="polite"><span className="section-kicker">RESULTADO DA SIMULAÇÃO</span><h2>{result ? 'Cálculo concluído' : 'Seu resultado aparecerá aqui'}</h2>{error && <p className="field-error" role="alert">{error}</p>}{result && <>
+      <div className="result-highlight"><small>{definition.label}</small><strong>{definition.amount(result)}</strong></div>
+      {slug === 'fgts' && result.terminationFineEstimate && <p>Multa rescisória estimada: <strong>R$ {String(result.terminationFineEstimate)}</strong></p>}
+      <PrintResultButton />
+      <details><summary>Memória de cálculo, premissas e limitações</summary><pre>{JSON.stringify(result, null, 2)}</pre></details>
+    </>}</section>
+  </div>;
+}

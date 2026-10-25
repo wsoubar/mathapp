@@ -46,17 +46,17 @@ mathapp/
 │   ├── rules/br/
 │   │   ├── inss/
 │   │   ├── irrf/
-│   │   └── labor/
+│   │   └── labor/2026.ts
 │   └── lib/
 │       ├── money.ts
 │       └── dates.ts
 ├── tests/
 └── package.json
 ```
-Diretórios são estrutura-alvo, não pressupõem implementação existente. IR anual pode ganhar módulo `src/calculators/income-tax/` na fase 4.
+Diretórios são estrutura-alvo. A Fase 3 mantém as regras consultadas/versionadas em `src/rules/br/labor/2026.ts`; tabelas do INSS e IRRF de 2026 estão no mesmo módulo até uma futura divisão por domínio. IR anual usa `src/calculators/income-tax/` na fase 4.
 
 ## Contrato recomendado por calculadora
-- `schema.ts`: validação Zod; `types.ts`: contratos; `calculate.ts`: função pura; `calculate.test.ts`: casos; `metadata.ts`: título, descrição, categoria e slug; `components/`: UI específica quando necessária.
+- `schema.ts` ou `legal-schema.ts`: validação Zod; `types.ts`: contratos; `calculate.ts`: função pura; `calculate.test.ts`: casos; `metadata.ts`: título, descrição, categoria e slug; `components/`: UI específica quando necessária.
 - Entrada validada -> motor puro -> resultado tipado com total, parcelas, etapas da memória, premissas, alertas e versão das regras.
 - Interface apenas coleta, valida e apresenta; não contém fórmulas de negócio.
 
@@ -64,6 +64,7 @@ Diretórios são estrutura-alvo, não pressupõem implementação existente. IR 
 - Usar decimal.js e regras explícitas de arredondamento; formatar moeda só na apresentação.
 - Tratar datas como datas civis e definir inclusão/exclusão de extremos por cálculo.
 - Separar parâmetros legais em arquivos versionados com vigência, fonte e data de revisão.
+- Não confundir consulta de fonte oficial com revisão jurídica. Calculadoras trabalhistas limitadas carregam versão da regra, memória, hipóteses e avisos; rotas legais ficam `noindex` até revisão independente.
 - URLs estáveis: `/trabalhista/...`, `/financeiro/...`, `/veiculos/...`, `/utilidades/...`.
 - SEO: metadados individuais, sitemap, robots, headings semânticos e conteúdo útil; evitar indexar páginas vazias.
 - Não salvar valores inseridos pelo usuário em logs, analytics ou armazenamento remoto por padrão.

@@ -6,5 +6,5 @@ export type OvertimeResult = {
   calculationMemory: string[];
   assumptions: string[];
   warnings: string[];
-  sources: Array<{ citation: string; url: string; verification: 'pending' }>;
+  sources: Array<{ citation: string; url: string; verification: 'verified' }>;
 };

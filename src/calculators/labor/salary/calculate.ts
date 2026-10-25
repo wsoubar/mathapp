@@ -70,3 +70,6 @@ export function calculateSalaryNet(rawInput: unknown): SalaryNetOutput {
     ruleMetadata: input.ruleMetadata,
   };
 }
+
+/** Rule-bound employee estimate using official versioned 2026 tables. */
+export { calculateBrazilSalaryNet2026 } from './calculate-brazil-2026';
