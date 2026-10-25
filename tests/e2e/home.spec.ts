@@ -13,3 +13,31 @@ test('home page exposes searchable categories and planned calculators without ho
     await page.screenshot({ path: `test-results/home-${width}.png`, fullPage: true });
   }
 });
+
+test('search filters calculators as you type and category cards filter the same results', async ({ page }) => {
+  await page.goto('/');
+  const search = page.getByRole('searchbox', { name: 'Buscar calculadoras' });
+  const cards = page.locator('#calculator-results .calculator-card');
+
+  await expect(cards).toHaveCount(14);
+  await search.fill('ferias');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.getByRole('heading', { name: 'Férias e abono' })).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('1 calculadora encontrada');
+
+  await search.fill('nao existe calculadora');
+  await expect(cards).toHaveCount(0);
+  await expect(page.getByText('Nenhuma calculadora encontrada.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Ver todas' }).click();
+  await expect(cards).toHaveCount(14);
+  await page.getByRole('button', { name: /Trabalhista/ }).click();
+  await expect(cards).toHaveCount(7);
+  await expect(page.getByRole('button', { name: /Trabalhista/ })).toHaveAttribute('aria-pressed', 'true');
+
+  await search.fill('fgts');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.getByRole('heading', { name: 'FGTS' })).toBeVisible();
+  await page.getByRole('button', { name: 'Ver todas' }).click();
+  await expect(cards).toHaveCount(14);
+});
