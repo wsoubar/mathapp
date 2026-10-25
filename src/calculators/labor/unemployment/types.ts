@@ -1,18 +1,11 @@
 export type UnemploymentEstimateOutput = {
   averageSalary: string;
-  bracketRatePercent: string;
-  bracketDeduction: string;
+  rawInstallment: string;
   estimatedInstallment: string;
   installmentCount: number;
   estimatedTotal: string;
-  ruleMetadata: {
-    version: string;
-    validFrom: string;
-    validUntil: string | null;
-    sourceName: string;
-    sourceUrl: string;
-    consultedAt: string;
-  };
+  preliminaryCriteriaMet: boolean;
+  ruleMetadata: { version: string; validFrom: string; validUntil: string; consultedAt: string; sourceName: string; sourceUrl: string };
   calculationMemory: string[];
   assumptions: string[];
   warnings: string[];

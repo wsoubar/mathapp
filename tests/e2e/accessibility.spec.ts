@@ -14,6 +14,9 @@ const pages = [
   '/trabalhista/salario-liquido',
   '/trabalhista/horas-extras',
   '/trabalhista/fgts',
+  '/trabalhista/rescisao',
+  '/trabalhista/seguro-desemprego',
+  '/financeiro/imposto-renda-anual',
 ];
 
 test('public pages have no automated WCAG A/AA violations', async ({ page }) => {

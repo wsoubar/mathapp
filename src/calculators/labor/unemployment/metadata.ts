@@ -1,14 +1,14 @@
 export const unemploymentMetadata = {
-  title: 'Seguro-desemprego (parâmetros informados)',
-  description: 'Estimativa genérica que exige faixas, limites e número de parcelas fornecidos pelo usuário.',
+  title: 'Estimativa de seguro-desemprego 2026',
+  description: 'Simulação da parcela e quantidade de parcelas para trabalhador formal, com critérios preliminares informados pela pessoa usuária.',
   category: 'Trabalhista',
   slug: 'seguro-desemprego',
   jurisdiction: 'BR',
-  ruleStatus: 'generic-input-driven-not-legally-verified',
-  sourceStatus: 'official-source-access-deferred',
+  ruleStatus: 'official-2026-parameters-limited-scope',
+  sourceStatus: 'mte-source-verified-2026-10-25',
   limitations: [
-    'Não decide elegibilidade nem concessão.',
-    'Não inclui tabelas oficiais de faixas, limites ou parcelas.',
-    'Requer validação oficial e jurídica/contábil antes de publicação.',
+    'Critérios preliminares e valor não constituem decisão de elegibilidade ou concessão.',
+    'Não cobre outras modalidades, prorrogações excepcionais ou análise documental.',
+    'Assume três salários do último vínculo; situações especiais exigem conferência oficial.',
   ],
 } as const;

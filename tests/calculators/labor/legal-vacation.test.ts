@@ -9,9 +9,14 @@ describe('legal acquired-vacation estimate', () => {
     expect(result.grossEstimate).toBe('4000.00');
   });
 
-  it('applies the absence band boundary at 6 and 15 absences', () => {
+  it('applies every absence band boundary', () => {
+    expect(calculateLegalVacation({ monthlyRemuneration: '3000', unjustifiedAbsences: 5, abonoDays: 0 }).entitlementDays).toBe(30);
     expect(calculateLegalVacation({ monthlyRemuneration: '3000', unjustifiedAbsences: 6, abonoDays: 0 }).entitlementDays).toBe(24);
+    expect(calculateLegalVacation({ monthlyRemuneration: '3000', unjustifiedAbsences: 14, abonoDays: 0 }).entitlementDays).toBe(24);
     expect(calculateLegalVacation({ monthlyRemuneration: '3000', unjustifiedAbsences: 15, abonoDays: 0 }).entitlementDays).toBe(18);
+    expect(calculateLegalVacation({ monthlyRemuneration: '3000', unjustifiedAbsences: 23, abonoDays: 0 }).entitlementDays).toBe(18);
+    expect(calculateLegalVacation({ monthlyRemuneration: '3000', unjustifiedAbsences: 24, abonoDays: 0 }).entitlementDays).toBe(12);
+    expect(calculateLegalVacation({ monthlyRemuneration: '3000', unjustifiedAbsences: 32, abonoDays: 0 }).entitlementDays).toBe(12);
   });
 
   it('rejects abono above one third and more than 32 absences', () => {

@@ -18,4 +18,9 @@ describe('Brazil employee net salary estimate for 2026', () => {
   it('rejects a competence outside the loaded rule version', () => {
     expect(() => calculateBrazilSalaryNet2026({ grossSalary: '5000', dependents: 0, otherLegalDeductions: '0', otherPayrollDeductions: '0', competence: '2027-01' })).toThrow();
   });
+
+  it('ends the 2026 IRRF reduction at R$ 7,350', () => {
+    const result = calculateBrazilSalaryNet2026({ grossSalary: '7350', dependents: 0, otherLegalDeductions: '0', otherPayrollDeductions: '0', competence: '2026-10' });
+    expect(result.incomeTaxReduction2026).toBe('0.00');
+  });
 });

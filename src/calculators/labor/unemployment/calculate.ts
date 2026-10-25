@@ -2,51 +2,79 @@ import Decimal from 'decimal.js';
 import { unemploymentEstimateSchema } from './schema';
 import type { UnemploymentEstimateOutput } from './types';
 
-const cents = (amount: Decimal) => amount.toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
-const format = (amount: Decimal) => cents(amount).toFixed(2);
+const RULE = {
+  version: 'BR-SD-2026.1',
+  validFrom: '2026-01-11',
+  validUntil: '2026-12-31',
+  consultedAt: '2026-10-25',
+  sourceName: 'Ministério do Trabalho e Emprego — tabela e critérios Seguro-Desemprego 2026',
+  sourceUrl: 'https://portalfat.mte.gov.br/mte-reajusta-valores-do-beneficio-seguro-desemprego/',
+} as const;
 
-/** Generic arithmetic driven entirely by supplied brackets and limits; it does not decide statutory eligibility. */
+/** Estimate for formal employees using 2026 MTE amounts; not an eligibility decision. */
 export function calculateUnemploymentEstimate(rawInput: unknown): UnemploymentEstimateOutput {
   const input = unemploymentEstimateSchema.parse(rawInput);
-  const averageSalary = new Decimal(input.averageSalary);
-  let lower = new Decimal(0);
-  let selected = input.bands[input.bands.length - 1];
-  for (const candidate of input.bands) {
-    if (candidate.upperSalary === null || averageSalary.lessThanOrEqualTo(candidate.upperSalary)) {
-      selected = candidate;
-      break;
-    }
-    lower = new Decimal(candidate.upperSalary);
+  const priorRequest = Number(input.requestNumber);
+  const requiredMonths = priorRequest === 1 ? 12 : priorRequest === 2 ? 9 : 6;
+  const requiredWindow = priorRequest === 1 ? 18 : priorRequest === 2 ? 12 : 6;
+  if (input.monthsWorkedRequiredWindow > requiredWindow) throw new Error(`Para esta solicitação, informe no máximo ${requiredWindow} meses na janela de referência.`);
+
+  const salaries = [input.salary1, input.salary2, input.salary3].map((value) => new Decimal(value));
+  const average = Decimal.sum(...salaries).div(3);
+  const firstLimit = new Decimal('2222.17');
+  const secondLimit = new Decimal('3703.99');
+  const minimum = new Decimal('1621.00');
+  const maximum = new Decimal('2518.65');
+  let rawInstallment: Decimal;
+  let formula: string;
+  if (average.lessThanOrEqualTo(firstLimit)) {
+    rawInstallment = average.times('0.8');
+    formula = 'média salarial × 0,8';
+  } else if (average.lessThanOrEqualTo(secondLimit)) {
+    rawInstallment = average.minus(firstLimit).times('0.5').plus('1777.74');
+    formula = '(média salarial − R$ 2.222,17) × 0,5 + R$ 1.777,74';
+  } else {
+    rawInstallment = maximum;
+    formula = 'teto fixo de R$ 2.518,65';
   }
-  const rawInstallment = averageSalary.times(selected.ratePercent).div(100).minus(selected.deduction);
-  const bounded = Decimal.max(new Decimal(input.minimumInstallment), Decimal.min(rawInstallment, new Decimal(input.maximumInstallment)));
-  const installment = cents(bounded);
-  const total = installment.times(input.installmentCount);
+  // Lei 7.998/1990, art. 4º, §4º: decimal values round up to the next whole real.
+  const installment = Decimal.max(minimum, Decimal.min(maximum, rawInstallment)).toDecimalPlaces(0, Decimal.ROUND_CEIL);
+  const count = input.monthsWorked36 >= 24 ? 5 : input.monthsWorked36 >= 12 && priorRequest === 1 ? 4 : input.monthsWorked36 >= 12 ? 4 : input.monthsWorked36 >= 9 && priorRequest === 2 ? 3 : input.monthsWorked36 >= 6 && priorRequest === 3 ? 3 : 0;
+  const checks = [
+    input.dismissalWithoutCause,
+    input.currentlyUnemployed,
+    !input.hasSufficientOwnIncome,
+    !input.receivesDisqualifyingBenefit,
+    input.monthsWorkedRequiredWindow >= requiredMonths,
+    count > 0,
+  ];
+  const preliminaryCriteriaMet = checks.every(Boolean);
+  const money = (value: Decimal) => value.toFixed(2);
+  const warnings = [
+    'Resultado limitado ao seguro-desemprego formal do trabalhador dispensado sem justa causa. Não cobre empregado doméstico, pescador artesanal, trabalhador resgatado, bolsa de qualificação nem prorrogações excepcionais.',
+    'Compatibilidade preliminar dos critérios informados não confirma direito ou concessão; o MTE verifica documentos, vínculos computáveis, renda, benefícios e demais requisitos.',
+    'O usuário informou três remunerações mensais do último vínculo; se recebeu menos de três, remuneração variável ou situações especiais, o cálculo pode divergir.',
+  ];
   return {
-    averageSalary: format(averageSalary),
-    bracketRatePercent: selected.ratePercent,
-    bracketDeduction: format(new Decimal(selected.deduction)),
-    estimatedInstallment: installment.toFixed(2),
-    installmentCount: input.installmentCount,
-    estimatedTotal: format(total),
-    ruleMetadata: input.ruleMetadata,
+    averageSalary: money(average),
+    rawInstallment: money(rawInstallment),
+    estimatedInstallment: installment.toFixed(0),
+    installmentCount: count,
+    estimatedTotal: money(installment.times(count)),
+    preliminaryCriteriaMet,
+    ruleMetadata: RULE,
     calculationMemory: [
-      `Média salarial informada: R$ ${format(averageSalary)}.`,
-      `Faixa selecionada: acima de R$ ${format(lower)} até ${selected.upperSalary === null ? 'sem limite informado' : `R$ ${format(new Decimal(selected.upperSalary))}`}.`,
-      `Parcela bruta = média × ${selected.ratePercent}% − R$ ${format(new Decimal(selected.deduction))} = R$ ${format(rawInstallment)}.`,
-      `Parcela limitada aos pisos/tetos fornecidos = R$ ${installment.toFixed(2)}; total aritmético = parcela × ${input.installmentCount} = R$ ${format(total)}.`,
-      `Parâmetros ${input.ruleMetadata.version}, vigência ${input.ruleMetadata.validFrom} a ${input.ruleMetadata.validUntil ?? 'aberta'}, fonte declarada: ${input.ruleMetadata.sourceName} (${input.ruleMetadata.sourceUrl}), consulta declarada em ${input.ruleMetadata.consultedAt}.`,
+      `Média dos três salários informados: (${salaries.map(money).join(' + ')}) ÷ 3 = R$ ${money(average)}.`,
+      `Fórmula aplicada: ${formula}; parcela antes dos limites/arredondamento = R$ ${money(rawInstallment)}.`,
+      `Parcela limitada ao mínimo de R$ ${money(minimum)} e teto de R$ ${money(maximum)}, arredondada para a unidade imediatamente superior conforme art. 4º, §4º da Lei 7.998/1990: R$ ${installment.toFixed(0)}.`,
+      `Solicitação ${priorRequest}; ${input.monthsWorked36} meses computáveis informados nos últimos 36 meses. Parcelas estimadas pela faixa de meses: ${count || 'nenhuma faixa prevista para os dados informados'}.`,
+      `Critérios preliminares informados ${preliminaryCriteriaMet ? 'compatíveis' : 'não compatíveis'} com os critérios selecionados; versão ${RULE.version}, vigente de ${RULE.validFrom} a ${RULE.validUntil}; consulta ${RULE.consultedAt}.`,
     ],
     assumptions: [
-      'Faixas, percentuais, deduções, piso, teto e quantidade de parcelas são fornecidos explicitamente; o módulo não contém tabela legal brasileira.',
-      'O resultado aplica a expressão percentual menos dedução à média salarial e limita a parcela aos valores mínimo e máximo informados.',
-      'A quantidade de parcelas é tratada como um parâmetro informado pelo usuário; o total é parcela multiplicada por essa quantidade.',
-      'Arredondamento monetário half-up a centavos aplicado à parcela antes de calcular o total.',
+      'Assume modalidade de trabalhador formal e três salários do último vínculo, sem necessidade de apurar média de apenas um ou dois salários.',
+      'Meses na janela específica e meses computáveis em 36 meses são informados pela pessoa usuária; o sistema não valida vínculos repetidos/usados em requerimentos anteriores.',
+      'A estimativa de parcelas considera apenas a regra geral de 3 a 5 parcelas e não inclui prorrogações excepcionais.',
     ],
-    warnings: [
-      input.eligibilityConfirmedByUser ? 'A elegibilidade foi declarada pela pessoa usuária e não é verificada por este cálculo.' : 'A elegibilidade não foi confirmada; este resultado não deve ser interpretado como concessão ou direito ao benefício.',
-      'As regras, faixas, pisos, tetos e parcelas não foram verificadas pelo aplicativo; valide fonte oficial, vigência e adequação ao caso antes de usar.',
-      'O resultado é uma simulação aritmética. O órgão competente decide elegibilidade, quantidade de parcelas e valor aplicável.',
-    ],
+    warnings,
   };
 }

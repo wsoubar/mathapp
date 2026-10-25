@@ -37,8 +37,43 @@ test('Phase 3 labor calculators accept supported inputs and present a result', a
   }
 });
 
+test('Phase 4 limited calculators accept supported inputs and present a result', async ({ page }) => {
+  await page.goto('/trabalhista/rescisao');
+  await page.locator('#sev-admissionDate').fill('2026-01-01');
+  await page.locator('#sev-terminationDate').fill('2026-10-25');
+  await page.locator('#sev-monthlyRemuneration').fill('3000');
+  await page.locator('#sev-salaryDaysInFinalMonth').fill('25');
+  await page.getByRole('button', { name: 'Calcular estimativa' }).click();
+  await expect(page.getByRole('heading', { name: 'Resultado da simulação' })).toBeVisible();
+  await expect(page.locator('.result-highlight strong')).not.toBeEmpty();
+
+  await page.goto('/trabalhista/seguro-desemprego');
+  await page.getByLabel('Salário do mês mais recente (R$)').fill('3000');
+  await page.getByLabel('Salário do mês anterior (R$)').fill('3000');
+  await page.getByLabel('Salário do terceiro mês anterior (R$)').fill('3000');
+  await page.getByRole('button', { name: 'Calcular' }).click();
+  await expect(page.getByRole('heading', { name: 'Estimativa calculada' })).toBeVisible();
+  await expect(page.locator('.result-highlight strong')).not.toBeEmpty();
+
+  await page.goto('/financeiro/imposto-renda-anual');
+  await page.getByRole('button', { name: 'Calcular' }).click();
+  await expect(page.getByRole('heading', { name: 'Estimativa calculada' })).toBeVisible();
+  await expect(page.locator('.result-highlight strong')).not.toBeEmpty();
+});
+
 test('Phase 3 calculator pages do not overflow mobile, tablet, or desktop widths', async ({ page }) => {
   for (const path of ['/trabalhista/decimo-terceiro', '/trabalhista/ferias-abono', '/trabalhista/salario-liquido', '/trabalhista/horas-extras', '/trabalhista/fgts']) {
+    for (const width of [390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+      expect(overflow, `${path} overflows at ${width}px`).toBe(false);
+    }
+  }
+});
+
+test('Phase 4 calculator pages do not overflow mobile, tablet, or desktop widths', async ({ page }) => {
+  for (const path of ['/trabalhista/rescisao', '/trabalhista/seguro-desemprego', '/financeiro/imposto-renda-anual']) {
     for (const width of [390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(path);

@@ -14,7 +14,7 @@ npm run dev
 
 Abra http://localhost:3000. Verificações locais: `npm run lint`, `npm run typecheck`, `npm test` e `npm run build`. Testes E2E Playwright: `npm run test:e2e` (instale o navegador com `npx playwright install chromium` quando necessário).
 
-A homepage apresenta a fundação visual e o catálogo planejado; calculadoras serão implementadas nas fases seguintes. Resultados serão simulações informativas, conforme `docs/BUSINESS_RULES.md`.
+A homepage apresenta o catálogo das 14 calculadoras implementadas nas Fases 2–4. Resultados são simulações informativas, conforme `docs/BUSINESS_RULES.md` e as limitações descritas em cada página.
 
 ## Interface e componentes
 A configuração de componentes segue o formato shadcn/ui em `components.json`, usa aliases `@/components/ui` e `@/lib/utils` e a biblioteca de ícones Lucide. A inicialização assistida do CLI pode ser refeita com `npx shadcn@latest init` quando `ui.shadcn.com` estiver acessível.
@@ -26,9 +26,9 @@ As seis calculadoras da Fase 2 estão disponíveis em Utilidades (porcentagem e 
 As cinco calculadoras da Fase 3 têm páginas em `/trabalhista/` e motores de escopo limitado em `src/calculators/labor/`. Regras consultadas e versionadas ficam em `src/rules/br/labor/2026.ts`. As páginas estão `noindex` e fora do sitemap até revisão jurídica/contábil independente. Cada tela informa as hipóteses e situações que não calcula. Consulte [`docs/LEGAL_RULES_STATUS.md`](docs/LEGAL_RULES_STATUS.md) antes de interpretar resultados.
 
 ## Fase avançada
-Os módulos da Fase 4 (rescisão, seguro-desemprego e IR anual) permanecem genéricos e parametrizados; não definem direitos, elegibilidade ou tabelas legais. O IR anual é distinto do cálculo mensal de IRRF. Fontes consultadas não substituem a revisão especializada exigida antes da publicação/indexação de calculadoras legais; consulte [`docs/LEGAL_RULES_STATUS.md`](docs/LEGAL_RULES_STATUS.md).
+As três calculadoras da Fase 4 têm páginas e regras oficiais versionadas em escopo limitado: rescisão para uma situação específica, seguro-desemprego formal com parâmetros de 2026, e estimativa anual do IRPF 2026 (exercício 2027). O IR anual é distinto do cálculo mensal de IRRF. As rotas seguem `noindex` e fora do sitemap até revisão especializada e cobertura das lacunas; consulte [`docs/LEGAL_RULES_STATUS.md`](docs/LEGAL_RULES_STATUS.md).
 
 ## SEO, PDF e implantação
 O site gera `sitemap.xml` e `robots.txt`. Configure `NEXT_PUBLIC_SITE_URL` com o domínio canônico ao implantar; localmente usa `localhost`, e no Vercel usa `VERCEL_URL` como fallback. Nas páginas de resultado, “Imprimir ou salvar em PDF” abre a impressão do navegador; escolha “Salvar como PDF” para manter o arquivo local. Nenhum resultado é enviado a um serviço externo.
 
-A homepage, as seis páginas do MVP e as cinco páginas trabalhistas passaram pela auditoria automatizada WCAG A/AA. A impressão para PDF foi verificada no navegador. Deploy e revisão jurídica independente continuam pendentes; veja o roadmap e o estado das fontes oficiais.
+A homepage e as páginas das Fases 2–4 são verificadas por auditoria automatizada WCAG A/AA. A impressão para PDF foi verificada no navegador. Deploy e revisão jurídica independente continuam pendentes; veja o roadmap e o estado das fontes oficiais.

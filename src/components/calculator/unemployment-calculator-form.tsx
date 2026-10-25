@@ -1,0 +1,54 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import { z } from 'zod';
+import { calculateUnemploymentEstimate } from '@/calculators/labor/unemployment/calculate';
+import { unemploymentEstimateSchema } from '@/calculators/labor/unemployment/schema';
+import type { UnemploymentEstimateOutput } from '@/calculators/labor/unemployment/types';
+import { PrintResultButton } from './print-result-button';
+
+const defaults = { requestNumber: '1', salary1: '', salary2: '', salary3: '', monthsWorked36: '12', monthsWorkedRequiredWindow: '12', dismissalWithoutCause: 'true', currentlyUnemployed: 'true', hasSufficientOwnIncome: 'false', receivesDisqualifyingBenefit: 'false' };
+const yesNo = [['true', 'Sim'], ['false', 'Não']] as const;
+
+export function UnemploymentCalculatorForm() {
+  const [values, setValues] = useState(defaults);
+  const [result, setResult] = useState<UnemploymentEstimateOutput | null>(null);
+  const [error, setError] = useState('');
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setError(''); setResult(null);
+    try {
+      const parsed = unemploymentEstimateSchema.parse({
+        ...values,
+        monthsWorked36: Number(values.monthsWorked36),
+        monthsWorkedRequiredWindow: Number(values.monthsWorkedRequiredWindow),
+        dismissalWithoutCause: values.dismissalWithoutCause === 'true',
+        currentlyUnemployed: values.currentlyUnemployed === 'true',
+        hasSufficientOwnIncome: values.hasSufficientOwnIncome === 'true',
+        receivesDisqualifyingBenefit: values.receivesDisqualifyingBenefit === 'true',
+      });
+      setResult(calculateUnemploymentEstimate(parsed));
+    } catch (caught) {
+      setError(caught instanceof z.ZodError ? caught.issues[0]?.message ?? 'Confira os dados.' : caught instanceof Error ? caught.message : 'Não foi possível calcular.');
+    }
+  }
+  const select = (name: keyof typeof defaults, label: string, options: readonly (readonly [string, string])[]) => <div className="form-field" key={name}><label htmlFor={`unemployment-${name}`}>{label}</label><select id={`unemployment-${name}`} value={values[name]} onChange={(event) => setValues({ ...values, [name]: event.target.value })}>{options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}</select></div>;
+  const number = (name: keyof typeof defaults, label: string, min = '0', step = '1', hint?: string) => <div className="form-field" key={name}><label htmlFor={`unemployment-${name}`}>{label}</label><input id={`unemployment-${name}`} type="number" min={min} step={step} value={values[name]} onChange={(event) => setValues({ ...values, [name]: event.target.value })} />{hint && <small>{hint}</small>}</div>;
+  return <div className="calculator-layout">
+    <form className="calculator-form" onSubmit={submit} noValidate>
+      <h2>Seus dados</h2>
+      {select('requestNumber', 'Número desta solicitação', [['1', 'Primeira'], ['2', 'Segunda'], ['3', 'Terceira ou posterior']])}
+      {number('salary1', 'Salário do mês mais recente (R$)', '0.01', '0.01')}{number('salary2', 'Salário do mês anterior (R$)', '0.01', '0.01')}{number('salary3', 'Salário do terceiro mês anterior (R$)', '0.01', '0.01')}
+      {number('monthsWorked36', 'Meses computáveis trabalhados nos últimos 36 meses', '0', '1', 'Não conte vínculos já usados em período aquisitivo anterior.')}
+      {number('monthsWorkedRequiredWindow', 'Meses com salário na janela da solicitação', '0', '1', 'Janela: 18 meses (1ª), 12 meses (2ª) ou 6 meses (3ª ou posterior).')}
+      {select('dismissalWithoutCause', 'Dispensado sem justa causa?', yesNo)}{select('currentlyUnemployed', 'Está desempregado no momento do requerimento?', yesNo)}{select('hasSufficientOwnIncome', 'Possui renda própria suficiente para sua manutenção e da família?', yesNo)}{select('receivesDisqualifyingBenefit', 'Recebe benefício previdenciário continuado que impede a concessão?', yesNo)}
+      <div className="form-actions"><button type="submit" className="primary-button">Calcular</button><button type="button" className="secondary-button" onClick={() => { setValues(defaults); setResult(null); setError(''); }}>Limpar</button></div>
+    </form>
+    <section className="result-panel" aria-live="polite"><span className="section-kicker">SIMULAÇÃO 2026</span><h2>{result ? 'Estimativa calculada' : 'Seu resultado aparecerá aqui'}</h2>{error && <p className="field-error" role="alert">{error}</p>}{result && <>
+      <div className="result-highlight"><small>Valor estimado por parcela</small><strong>R$ {result.estimatedInstallment}</strong></div>
+      <p>{result.installmentCount ? `${result.installmentCount} parcelas; total aritmético estimado de R$ ${result.estimatedTotal}.` : 'Os meses informados não alcançam uma faixa de parcelas prevista.'}</p>
+      <p><strong>{result.preliminaryCriteriaMet ? 'Critérios informados compatíveis' : 'Critérios informados não atendem a todos os mínimos selecionados'}</strong></p>
+      <PrintResultButton />
+      <details><summary>Memória de cálculo, premissas e limitações</summary><ul>{result.calculationMemory.map((line) => <li key={line}>{line}</li>)}</ul><h3>Premissas</h3><ul>{result.assumptions.map((line) => <li key={line}>{line}</li>)}</ul><h3>Avisos</h3><ul>{result.warnings.map((line) => <li key={line}>{line}</li>)}</ul><p>Fonte oficial: <a href={result.ruleMetadata.sourceUrl} target="_blank" rel="noreferrer">{result.ruleMetadata.sourceName}</a></p></details>
+    </>}</section>
+  </div>;
+}
