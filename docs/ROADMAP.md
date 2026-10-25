@@ -13,13 +13,13 @@
 **Aceite:** homepage navegável; build e verificações passam; sem cálculos jurídicos inventados.
 
 ## Fase 2 — MVP (semanas 3–5)
-- [ ] Porcentagem.
-- [ ] Diferença entre datas.
-- [ ] Juros compostos (capital inicial, taxa, prazo; explicitar aportes se incluídos).
-- [ ] Gasolina x etanol (comparação baseada em preços e eficiência informados).
-- [ ] Financiamento (SAC e Price, taxas e premissas claras).
-- [ ] Rendimento de investimentos (cenários e tributos somente quando suportados).
-**Aceite:** seis páginas publicáveis, cálculos puros, validação, memória de cálculo e testes de borda.
+- [x] Porcentagem.
+- [x] Diferença entre datas.
+- [x] Juros compostos (capital inicial, taxa, prazo; explicitar aportes se incluídos).
+- [x] Gasolina x etanol (comparação baseada em preços e eficiência informados).
+- [x] Financiamento (SAC e Price, taxas e premissas claras).
+- [x] Rendimento de investimentos (cenários e tributos somente quando suportados).
+**Aceite:** seis páginas publicáveis, cálculos puros, validação, memória de cálculo e testes de borda. Implementado; lint, typecheck, 25 testes unitários, build e respostas HTTP das seis páginas passaram. A inspeção visual automatizada ficou pendente porque o proxy bloqueou o download do Chromium para Playwright.
 
 ## Fase 3 — Núcleo trabalhista (semanas 6–9)
 - [ ] 13º salário.

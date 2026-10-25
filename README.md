@@ -18,3 +18,6 @@ A homepage apresenta a fundação visual e o catálogo planejado; calculadoras s
 
 ## Interface e componentes
 A configuração de componentes segue o formato shadcn/ui em `components.json`, usa aliases `@/components/ui` e `@/lib/utils` e a biblioteca de ícones Lucide. A inicialização assistida do CLI pode ser refeita com `npx shadcn@latest init` quando `ui.shadcn.com` estiver acessível.
+
+## Calculadoras do MVP
+As seis calculadoras da Fase 2 estão disponíveis em Utilidades (porcentagem e diferença entre datas), Financeiro (juros compostos, financiamento SAC/Price e projeção bruta de investimentos) e Veículos (comparação gasolina/etanol). Confira em cada tela as unidades, memória, premissas e limitações. Projeções financeiras são estimativas e não incluem automaticamente taxas, impostos ou inflação.
