@@ -24,3 +24,6 @@ As seis calculadoras da Fase 2 estão disponíveis em Utilidades (porcentagem e 
 
 ## Fase trabalhista
 Os motores aritméticos iniciais estão em `src/calculators/labor/`. Ainda não são calculadoras legais publicáveis: fontes governamentais não puderam ser acessadas para verificar textos e tabelas vigentes. Consulte [`docs/LEGAL_RULES_STATUS.md`](docs/LEGAL_RULES_STATUS.md) antes de usar ou expor esses módulos.
+
+## Fase avançada
+Os módulos iniciais de rescisão e seguro-desemprego também estão em formato genérico e parametrizado. Eles não definem direitos, elegibilidade ou tabelas legais. O IR anual será mantido distinto do cálculo mensal de IRRF. Nenhum módulo trabalhista ou tributário da Fase 3/4 deve ser exposto como cálculo legal antes da verificação das fontes oficiais e revisão especializada; consulte [`docs/LEGAL_RULES_STATUS.md`](docs/LEGAL_RULES_STATUS.md).

@@ -17,3 +17,15 @@ Durante a implementação, a política de rede retornou `403 Domain forbidden` p
 | FGTS | Estimativa mensal com base e alíquota informadas, mais identificação de fonte/vigência. | Nenhuma taxa legal embutida; não estima saldo acumulado nem multa rescisória. Fontes oficiais da Caixa/Governo pendentes. |
 
 Os módulos ainda não estão ligados a páginas públicas. Antes de expor resultados trabalhistas como estimativas legais: aplicar a alteração de rede, conferir fontes oficiais e vigências, criar tabelas versionadas, completar cenários de borda e obter revisão jurídica/contábil independente.
+
+## Fase 4 em andamento
+
+A pedido do usuário, os módulos avançados foram iniciados antes da conclusão da revisão legal da Fase 3. A implementação atual é genérica e não deve ser apresentada como cálculo legal brasileiro:
+
+- **Rescisão:** totaliza rubricas de crédito e desconto fornecidas com origem e vigência; não determina parcelas ou elegibilidade.
+- **Seguro-desemprego:** aplica faixas, piso, teto e quantidade de parcelas fornecidos, mas não verifica elegibilidade nem inclui parâmetros legais brasileiros.
+- **IR anual PF:** soma deduções e aplica faixas anuais fornecidas com metadados de fonte e vigência; não confunde o resultado com IRRF mensal e não embute regra/tabela legal.
+- **Seguro-desemprego:** depende de faixas, piso, teto, parcelas e metadados fornecidos; não verifica elegibilidade e não contém tabela brasileira.
+- **IR anual PF:** será separado do IRRF mensal e depende de parâmetros anuais e fontes fornecidas; nenhum limite, dedução ou faixa será presumido.
+
+Nenhum destes módulos está ligado a uma página pública. O aceite da Fase 4 depende de acesso e conferência das fontes oficiais, regras de vigência, testes por competência e revisão especializada, além de delimitar exclusões e situações não suportadas.

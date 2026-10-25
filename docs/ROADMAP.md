@@ -30,10 +30,10 @@
 **Aceite:** cinco módulos aritméticos e testes foram criados, mas a fase permanece incompleta: fontes oficiais e parâmetros vigentes não puderam ser acessados (HTTP 403 do proxy). Módulos não estão publicados em páginas. Revisão jurídica/contábil também continua necessária. Ver `LEGAL_RULES_STATUS.md`.
 
 ## Fase 4 — Avançadas (semanas 10–11)
-- [ ] Rescisão CLT, reutilizando férias, 13º, FGTS e descontos; contemplar modalidades suportadas.
-- [ ] Seguro-desemprego (estimativa), com regras e limites da competência.
-- [ ] Imposto de Renda (estimativa anual de pessoa física; delimitar ano-calendário/exercício e exclusões).
-**Aceite:** 14 calculadoras implementadas; restrições e casos não suportados documentados.
+- [ ] Rescisão CLT — agregador genérico de rubricas informadas implementado; regras e modalidades legais aguardam fonte oficial.
+- [ ] Seguro-desemprego — motor genérico parametrizado implementado; elegibilidade e tabelas oficiais aguardam verificação.
+- [ ] Imposto de Renda — motor anual genérico implementado, separado de IRRF; depende das tabelas e delimitação oficial do ano-calendário/exercício.
+**Aceite:** fase iniciada conforme solicitação. Os motores genéricos estão implementados e testados, mas não são calculadoras legais validadas nem têm páginas públicas; acesso às fontes oficiais, parâmetros anuais/vigentes e revisão especializada seguem pendentes. Ver `LEGAL_RULES_STATUS.md`.
 
 ## Fase 5 — Qualidade e publicação (semana 12)
 - [ ] Auditoria de acessibilidade, mobile e desempenho.
