@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent, type MouseEvent } from 'react';
 import { ArrowRight, Calculator, CarFront, BriefcaseBusiness, Wallet, Wrench, Search } from 'lucide-react';
+import Link from 'next/link';
 
 const categories = [
   { name: 'Trabalhista', icon: BriefcaseBusiness, detail: 'Salários, férias e direitos' },
@@ -86,10 +87,18 @@ export default function Home() {
     document.getElementById('calculadoras')?.scrollIntoView({ behavior: 'smooth' });
   }
 
+  function returnToStart(event: MouseEvent<HTMLAnchorElement>) {
+    if (window.location.pathname === '/') {
+      event.preventDefault();
+      window.history.replaceState(null, '', '/#inicio');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
   return <>
     <a className="skip-link" href="#main-content">Pular para o conteúdo</a>
-    <header className="site-header">
-      <a className="brand" href="#inicio" aria-label="MathApp, início"><span className="brand-mark"><Calculator size={21} /></span><span>math<span className="brand-accent">app</span></span></a>
+    <header id="inicio" className="site-header">
+      <Link className="brand" href="/#inicio" onClick={returnToStart} aria-label="MathApp, início"><span className="brand-mark"><Calculator size={21} /></span><span>math<span className="brand-accent">app</span></span></Link>
       <nav className="main-nav" aria-label="Navegação principal"><a href="#categorias">Categorias</a><a href="#calculadoras">Calculadoras</a><a href="#sobre">Como funciona</a></nav>
       <span className="language-badge" aria-label="Idioma: português do Brasil">pt-BR</span>
     </header>
@@ -100,6 +109,13 @@ export default function Home() {
           <h1>Calcule com <span>clareza.</span></h1>
           <p>Ferramentas simples e transparentes para ajudar você a tomar decisões com mais confiança.</p>
           <SearchBox query={query} onQueryChange={setQuery} onSubmit={showResults} />
+          {query.trim() && <div className="search-preview" role="region" aria-label="Resultados rápidos da busca">
+            <p aria-live="polite">{filteredCalculators.length === 0 ? 'Nenhuma calculadora encontrada.' : `${filteredCalculators.length} ${filteredCalculators.length === 1 ? 'resultado' : 'resultados'} encontrados`}</p>
+            {filteredCalculators.length > 0 && <ul>
+              {filteredCalculators.slice(0, 5).map((item) => <li key={item.href}><a href={item.href}><span>{item.name}</span><small>{item.category}</small><ArrowRight aria-hidden="true" size={15} /></a></li>)}
+            </ul>}
+            {filteredCalculators.length > 5 && <button type="button" onClick={() => showResults()}>Ver todos os {filteredCalculators.length} resultados</button>}
+          </div>}
           <div className="hero-note">✓ Grátis para usar <span>·</span> Seus dados ficam com você</div>
         </div>
         <div className="hero-art" aria-hidden="true"><div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" /><div className="art-card"><span>SEU PLANEJAMENTO</span><strong>com mais confiança</strong><div className="art-bars">▂ ▄ ▃ ▅ ▄ ▆ ▇</div></div><i className="float-symbol symbol-one">＋</i><i className="float-symbol symbol-two">％</i></div>
@@ -125,6 +141,6 @@ export default function Home() {
 
       <section id="sobre" className="trust-banner"><Calculator /><div><h2>Transparência em cada etapa</h2><p>Veja como chegamos ao resultado, com premissas e métodos explicados de forma simples.</p></div></section>
     </main>
-    <footer className="site-footer"><a className="brand" href="#inicio">math<span className="brand-accent">app</span></a><p>Simulações informativas. Os resultados não substituem orientação profissional ou cálculos oficiais.</p><span>© MathApp</span></footer>
+    <footer className="site-footer"><Link className="brand" href="/#inicio" onClick={returnToStart}>math<span className="brand-accent">app</span></Link><p>Simulações informativas. Os resultados não substituem orientação profissional ou cálculos oficiais.</p><span>© MathApp</span></footer>
   </>;
 }
