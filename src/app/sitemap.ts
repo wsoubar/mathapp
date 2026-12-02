@@ -1,6 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { getSitePath } from '@/lib/site-url';
 
+export const dynamic = 'force-static';
+
 const routes = [
   '/',
   '/utilidades/porcentagem',
