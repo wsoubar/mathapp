@@ -112,7 +112,7 @@ export default function Home() {
           {query.trim() && <div className="search-preview" role="region" aria-label="Resultados rápidos da busca">
             <p aria-live="polite">{filteredCalculators.length === 0 ? 'Nenhuma calculadora encontrada.' : `${filteredCalculators.length} ${filteredCalculators.length === 1 ? 'resultado' : 'resultados'} encontrados`}</p>
             {filteredCalculators.length > 0 && <ul>
-              {filteredCalculators.slice(0, 5).map((item) => <li key={item.href}><a href={item.href}><span>{item.name}</span><small>{item.category}</small><ArrowRight aria-hidden="true" size={15} /></a></li>)}
+              {filteredCalculators.slice(0, 5).map((item) => <li key={item.href}><Link href={item.href}><span>{item.name}</span><small>{item.category}</small><ArrowRight aria-hidden="true" size={15} /></Link></li>)}
             </ul>}
             {filteredCalculators.length > 5 && <button type="button" onClick={() => showResults()}>Ver todos os {filteredCalculators.length} resultados</button>}
           </div>}
@@ -134,7 +134,7 @@ export default function Home() {
         <div className="section-heading"><div><span className="section-kicker">PARA FACILITAR SEU DIA</span><h2>{query || activeCategory ? 'Resultados da busca' : 'Calculadoras em destaque'}</h2><p className="section-description">{query || activeCategory ? 'As calculadoras são filtradas enquanto você digita ou escolhe um tema.' : 'Escolha uma ferramenta e veja cada etapa do cálculo.'}</p></div></div>
         <p className="search-result-count" role="status" aria-live="polite">{filteredCalculators.length} {filteredCalculators.length === 1 ? 'calculadora encontrada' : 'calculadoras encontradas'}{activeCategory ? ` em ${activeCategory}` : ''}{query ? ` para “${query}”` : ''}.</p>
         <div id="calculator-results" className="calculator-grid">
-          {filteredCalculators.map((item) => <a className="calculator-card" href={item.href} key={item.name}><div className="calculator-card-top"><span className="calculator-icon">{item.icon}</span><span className="category-tag">{item.category}</span></div><h3>{item.name}</h3><p>{item.description}</p><span className="coming-soon">Calcular →</span></a>)}
+          {filteredCalculators.map((item) => <Link className="calculator-card" href={item.href} key={item.name}><div className="calculator-card-top"><span className="calculator-icon">{item.icon}</span><span className="category-tag">{item.category}</span></div><h3>{item.name}</h3><p>{item.description}</p><span className="coming-soon">Calcular →</span></Link>)}
           {filteredCalculators.length === 0 && <p className="empty-search-state">Nenhuma calculadora encontrada. Tente outro termo ou selecione “Ver todas”.</p>}
         </div>
       </section>

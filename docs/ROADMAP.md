@@ -42,7 +42,7 @@
 - [x] Testes E2E e regressão da homepage e das 14 calculadoras; validação/reset, PDF, acessibilidade axe, responsividade e sitemap/robots (10 testes E2E aprovados em 2026-10-25).
 - [x] Consulta de fontes oficiais disponíveis para as Fases 3 e 4 e registro das referências em 2026-10-25.
 - [ ] Revisão jurídica/contábil independente dos parâmetros legais, além da ampliação dos cenários e transições ainda fora do escopo.
-- [ ] Deploy e monitoramento sem coleta desnecessária de dados — pendente de destino/domínio e projeto de hospedagem configurados.
+- [ ] Deploy e monitoramento sem coleta desnecessária de dados — workflow para GitHub Pages preparado; habilitação, publicação e validação remotas pendentes.
 **Aceite:** verificação técnica local concluída; a fase permanece incompleta até validar as regras legais após a revisão adiada e configurar/publicar em hospedagem com monitoramento.
 
 ## Regras de gestão

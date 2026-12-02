@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { getSiteUrl } from '@/lib/site-url';
+import { getSitePath } from '@/lib/site-url';
 
 const routes = [
   '/',
@@ -12,6 +12,5 @@ const routes = [
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = getSiteUrl();
-  return routes.map((path) => ({ url: new URL(path, base).toString(), changeFrequency: 'monthly', priority: path === '/' ? 1 : 0.7 }));
+  return routes.map((path) => ({ url: getSitePath(path === "/" ? "" : `${path}/`).toString(), changeFrequency: 'monthly', priority: path === '/' ? 1 : 0.7 }));
 }

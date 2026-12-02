@@ -4,7 +4,7 @@
 Portal de calculadoras brasileiro, com páginas independentes indexáveis, motor de cálculo testável e sem persistência de dados pessoais no MVP. Preferir monólito modular a microsserviços.
 
 ## Stack
-Next.js App Router, TypeScript strict, React, Tailwind CSS, shadcn/ui, React Hook Form, Zod, decimal.js, date-fns, Recharts, Vitest e Playwright. Deploy alvo: Vercel. Revisar compatibilidade das versões antes de instalar.
+Next.js App Router, TypeScript strict, React, Tailwind CSS, shadcn/ui, React Hook Form, Zod, decimal.js, date-fns, Recharts, Vitest e Playwright. Deploy alvo: GitHub Pages por exportação estática do Next.js; a execução local mantém a configuração padrão do Next.js. Revisar compatibilidade das versões antes de instalar.
 
 ## Estrutura-alvo
 ```text
@@ -65,6 +65,7 @@ Diretórios são estrutura-alvo. A Fase 3 mantém as regras consultadas/versiona
 - Tratar datas como datas civis e definir inclusão/exclusão de extremos por cálculo.
 - Separar parâmetros legais em arquivos versionados com vigência, fonte e data de revisão.
 - Não confundir consulta de fonte oficial com revisão jurídica. Calculadoras trabalhistas limitadas carregam versão da regra, memória, hipóteses e avisos; rotas legais ficam `noindex` até revisão independente.
+- No GitHub Pages, publicar sob `/mathapp/`; links, sitemap, robots e metadados devem preservar esse prefixo. Recursos que exigem servidor Next.js não estão disponíveis nesse destino.
 - URLs estáveis: `/trabalhista/...`, `/financeiro/...`, `/veiculos/...`, `/utilidades/...`.
 - SEO: metadados individuais, sitemap, robots, headings semânticos e conteúdo útil; evitar indexar páginas vazias.
 - Não salvar valores inseridos pelo usuário em logs, analytics ou armazenamento remoto por padrão.

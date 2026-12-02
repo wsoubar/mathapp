@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 test('home page exposes searchable categories and planned calculators without horizontal overflow', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await expect(page.getByRole('heading', { name: /calcule com clareza/i })).toBeVisible();
   await expect(page.getByRole('searchbox', { name: 'Buscar calculadoras' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'O que você quer calcular?' })).toBeVisible();
@@ -16,7 +16,7 @@ test('home page exposes searchable categories and planned calculators without ho
 
 test('search filters calculators as you type and category cards filter the same results', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('./');
   const search = page.getByRole('searchbox', { name: 'Buscar calculadoras' });
   const cards = page.locator('#calculator-results .calculator-card');
 
@@ -46,7 +46,7 @@ test('search filters calculators as you type and category cards filter the same 
 });
 
 test('brand link returns to the top of the homepage', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await page.getByRole('link', { name: 'MathApp, início' }).click();
   await expect(page).toHaveURL(/#inicio$/);
