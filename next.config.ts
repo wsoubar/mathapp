@@ -6,8 +6,8 @@ const nextConfig: NextConfig = {
   ...(isGitHubPages
     ? { output: "export", basePath: "/mathapp", trailingSlash: true }
     : {}),
-  cacheComponents: !isGitHubPages,
-  partialPrefetching: !isGitHubPages,
+  cacheComponents: false,
+  partialPrefetching: false,
   experimental: {
     agentUpgrade: "security",
   },
