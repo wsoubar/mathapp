@@ -4,7 +4,7 @@ const isGitHubPages = process.env.GITHUB_PAGES === "true";
 
 const nextConfig: NextConfig = {
   ...(isGitHubPages
-    ? { output: "export", basePath: "/mathapp", trailingSlash: true }
+    ? { output: "export", trailingSlash: true }
     : {}),
   cacheComponents: false,
   partialPrefetching: false,
