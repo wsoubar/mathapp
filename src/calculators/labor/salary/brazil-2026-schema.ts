@@ -6,6 +6,7 @@ export const brazilSalaryNet2026Schema = z.object({
   grossSalary: decimal,
   dependents: z.number().int().min(0).max(100),
   otherLegalDeductions: decimal,
+  deductibleAlimonyWithheld: decimal.default('0'),
   otherPayrollDeductions: decimal,
   competence: z.string().regex(/^2026-(0[1-9]|1[0-2])$/, 'Este conjunto de regras cobre competências de 2026.'),
 }).superRefine((input, context) => {

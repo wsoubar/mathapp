@@ -1,6 +1,6 @@
-/** Regra limitada: exercício 2027, ano-calendário 2026. Fonte consultada em 2026-10-25. */
+/** Regra limitada: exercício 2027, ano-calendário 2026. Fonte consultada em 2026-12-22. */
 export const annualIncomeTax2026 = {
-  version: 'BR-IRPF-ANUAL-2026.1',
+  version: 'BR-IRPF-ANUAL-2026.2',
   calendarYear: 2026,
   filingYear: 2027,
   validFrom: '2026-01-01',
@@ -14,6 +14,7 @@ export const annualIncomeTax2026 = {
   ],
   simplifiedRate: '0.20',
   simplifiedLimit: '17640.00',
+  reductionFullCap: '2694.15',
   reductionFullThrough: '60000.00',
   reductionEndsAt: '88200.00',
   reductionIntercept: '8429.73',
@@ -21,5 +22,5 @@ export const annualIncomeTax2026 = {
   sourceName: 'Receita Federal — Tributação de 2026; Lei nº 15.270/2025',
   sourceUrl: 'https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026',
   lawUrl: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm',
-  consultedAt: '2026-10-25',
+  consultedAt: '2026-12-22',
 } as const;

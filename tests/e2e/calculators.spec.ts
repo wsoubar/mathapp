@@ -48,9 +48,10 @@ test('Phase 4 limited calculators accept supported inputs and present a result',
   await expect(page.locator('.result-highlight strong')).not.toBeEmpty();
 
   await page.goto('./trabalhista/seguro-desemprego');
+  await page.getByLabel('Data do requerimento').fill('2026-10-25');
   await page.getByLabel('Salário do mês mais recente (R$)').fill('3000');
-  await page.getByLabel('Salário do mês anterior (R$)').fill('3000');
-  await page.getByLabel('Salário do terceiro mês anterior (R$)').fill('3000');
+  await page.getByLabel('Salário do mês anterior, se disponível (R$)').fill('3000');
+  await page.getByLabel('Terceiro salário anterior, se disponível (R$)').fill('3000');
   await page.getByRole('button', { name: 'Calcular' }).click();
   await expect(page.getByRole('heading', { name: 'Estimativa calculada' })).toBeVisible();
   await expect(page.locator('.result-highlight strong')).not.toBeEmpty();

@@ -9,25 +9,29 @@ export function calculateAnnualIncomeTaxBr2026(raw: unknown) {
   const income = new Decimal(input.taxableIncome);
   const legalDeductions = new Decimal(input.eligibleDeductions);
   const simplified = Decimal.min(income.times(rule.simplifiedRate), rule.simplifiedLimit);
-  const deductions = input.deductionMethod === 'simplified' ? simplified : legalDeductions;
+  const deductionMethod = input.deductionMethod === 'compare'
+    ? (simplified.greaterThan(legalDeductions) ? 'simplified' : 'legal')
+    : input.deductionMethod;
+  const deductions = deductionMethod === 'simplified' ? simplified : legalDeductions;
   const base = Decimal.max(income.minus(deductions), 0);
   const bracket = rule.brackets.find((item) => item.upperLimit === null || base.lessThanOrEqualTo(item.upperLimit))!;
   const taxBeforeReduction = Decimal.max(base.times(bracket.ratePercent).div(100).minus(bracket.deduction), 0);
   let reduction = new Decimal(0);
-  if (income.lessThanOrEqualTo(rule.reductionFullThrough)) reduction = Decimal.min(taxBeforeReduction, '2694.15');
+  if (income.lessThanOrEqualTo(rule.reductionFullThrough)) reduction = Decimal.min(taxBeforeReduction, rule.reductionFullCap);
   else if (income.lessThanOrEqualTo(rule.reductionEndsAt)) reduction = Decimal.min(taxBeforeReduction, Decimal.max(new Decimal(rule.reductionIntercept).minus(income.times(rule.reductionCoefficient)), 0));
   const taxDue = round(Decimal.max(taxBeforeReduction.minus(reduction), 0));
   const withheld = new Decimal(input.taxWithheld);
   const balance = round(taxDue.minus(withheld));
   return {
     calendarYear: rule.calendarYear, filingYear: rule.filingYear, taxableIncome: money(income),
-    deductionsUsed: money(deductions), deductionMethod: input.deductionMethod, taxableBase: money(base),
+    deductionsUsed: money(deductions), deductionMethod, taxableBase: money(base),
     taxBeforeReduction: money(taxBeforeReduction), annualReduction: money(reduction), estimatedAnnualTax: money(taxDue),
     taxWithheld: money(withheld), estimatedBalance: money(balance),
     balanceStatus: balance.isPositive() ? 'estimated payable' : balance.isNegative() ? 'estimated refundable' : 'no balance',
     calculationMemory: [
       `Exercício ${rule.filingYear}, ano-calendário ${rule.calendarYear}.`,
-      input.deductionMethod === 'simplified'
+      ...(input.deductionMethod === 'compare' ? [`Comparação das deduções informadas: legais de R$ ${money(legalDeductions)} e simplificada de R$ ${money(simplified)}. Foi usada a maior dedução.`] : []),
+      deductionMethod === 'simplified'
         ? `Desconto simplificado: menor valor entre 20% dos rendimentos tributáveis e R$ ${rule.simplifiedLimit}; aplicado R$ ${money(deductions)}.`
         : `Deduções legais elegíveis agregadas informadas: R$ ${money(legalDeductions)}. A elegibilidade não é verificada pelo sistema.`,
       `Base anual = máximo(0, rendimentos tributáveis − dedução escolhida) = R$ ${money(base)}.`,

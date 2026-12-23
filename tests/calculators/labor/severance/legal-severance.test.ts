@@ -29,3 +29,10 @@ describe('limited legal severance estimate', () => {
     expect(() => calculateLegalSeverance({ ...input, salaryDaysInFinalMonth: 32 })).toThrow();
   });
 });
+
+it('aplica a dobra aos períodos indicados e ao terço correspondente', () => {
+  const result = calculateLegalSeverance({ ...input, doubleVacationPeriods: 1 });
+  expect(result.items.find(({ id }) => id === 'accrued-vacation')?.amount).toBe('6000.00');
+  expect(result.items.find(({ id }) => id === 'accrued-vacation-third')?.amount).toBe('2000.00');
+  expect(() => calculateLegalSeverance({ ...input, doubleVacationPeriods: 2 })).toThrow();
+});

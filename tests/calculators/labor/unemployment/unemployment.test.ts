@@ -47,3 +47,11 @@ describe('Seguro-desemprego 2026, escopo formal limitado', () => {
     expect(() => calculateUnemploymentEstimate({ ...input, requestNumber: '2', monthsWorkedRequiredWindow: 13 })).toThrow();
   });
 });
+
+it('usa os salários disponíveis e rejeita datas fora da tabela', () => {
+  const firstDay = { ...input, applicationDate: '2026-01-11', salary1: '3000', salary2: '2000', salary3: '' };
+  expect(calculateUnemploymentEstimate(firstDay).averageSalary).toBe('2500.00');
+  expect(calculateUnemploymentEstimate({ ...firstDay, salary2: '' }).averageSalary).toBe('3000.00');
+  expect(() => calculateUnemploymentEstimate({ ...firstDay, applicationDate: '2026-01-10' })).toThrow(/11\/01\/2026/);
+  expect(() => calculateUnemploymentEstimate({ ...firstDay, salary2: '', salary3: '1000' })).toThrow();
+});

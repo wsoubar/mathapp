@@ -47,3 +47,7 @@
 
 ## Regras de gestão
 Não iniciar fase seguinte sem revisar a anterior. Separar funcionalidade concluída de regra legal validada. Mudanças de escopo devem atualizar este roadmap.
+
+## Revisão de dezembro de 2026
+
+A rodada ampliou as oito calculadoras legais: FGTS com acordo e base de 13º, 13º com remuneração variável, férias com dobra por gozo fora do prazo, seguro-desemprego com salários disponíveis e vigência no formulário, horas extras por valor-hora, salário líquido com pensão retida, rescisão com períodos sujeitos à dobra e IRPF anual com comparação de deduções. Os módulos continuam com escopo limitado. Consulte a seção **Entrega dos itens 5 a 12 do plano de revisão** em [LEGAL_RULES_STATUS.md](LEGAL_RULES_STATUS.md) para ver pendências por módulo, revisão independente e condições para indexação.

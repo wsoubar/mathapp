@@ -42,7 +42,7 @@ export function calculateLegalSeverance(raw: unknown) {
   const nextAnniversary = new Date(Date.UTC(admission.getUTCFullYear() + serviceYears, admission.getUTCMonth(), admission.getUTCDate()));
   const proportionalMonths = serviceYears === 0 ? countedMonths(admission, termination) : countedMonths(nextAnniversary, termination);
   const vacationDayRate = salary.div(30);
-  const accruedVacation = vacationDayRate.mul(30).mul(input.unpaidAcquiredVacationPeriods);
+  const accruedVacation = vacationDayRate.mul(30).mul(input.unpaidAcquiredVacationPeriods + input.doubleVacationPeriods);
   const accruedThird = accruedVacation.div(3);
   const proportionalVacation = salary.mul(proportionalMonths).div(12);
   const proportionalThird = proportionalVacation.div(3);
@@ -51,7 +51,7 @@ export function calculateLegalSeverance(raw: unknown) {
   const items = [
     { id: 'salary-balance', label: 'Saldo salarial', amount: rounded(salaryBalance) },
     { id: 'thirteenth', label: '13º proporcional bruto', amount: rounded(thirteenth) },
-    { id: 'accrued-vacation', label: 'Férias adquiridas não gozadas (simples)', amount: rounded(accruedVacation) },
+    { id: 'accrued-vacation', label: 'Férias adquiridas não gozadas', amount: rounded(accruedVacation) },
     { id: 'accrued-vacation-third', label: 'Terço constitucional sobre férias adquiridas', amount: rounded(accruedThird) },
     { id: 'proportional-vacation', label: 'Férias proporcionais', amount: rounded(proportionalVacation) },
     { id: 'proportional-vacation-third', label: 'Terço constitucional sobre férias proporcionais', amount: rounded(proportionalThird) },
@@ -68,7 +68,7 @@ export function calculateLegalSeverance(raw: unknown) {
     calculationMemory: [
       `Saldo salarial estimado = remuneração mensal ÷ ${monthDays} dias corridos do mês do desligamento × ${input.salaryDaysInFinalMonth} dia(s) informados = R$ ${money(salaryBalance)}. O divisor mensal é uma premissa desta estimativa e deve ser conferido na folha/TRCT.`,
       `13º proporcional = remuneração fixa × ${thirteenthMonths}/12 avos = R$ ${money(thirteenth)}; meses contam quando há ao menos 15 dias de serviço (Lei 4.090/1962).`,
-      `Férias adquiridas não gozadas = R$ ${money(salary)} × ${input.unpaidAcquiredVacationPeriods} período(s) = R$ ${money(accruedVacation)}; terço = R$ ${money(accruedThird)}.`,
+      `Férias adquiridas não gozadas = R$ ${money(salary)} × (${input.unpaidAcquiredVacationPeriods} período(s) + ${input.doubleVacationPeriods} dobra(s)) = R$ ${money(accruedVacation)}; terço = R$ ${money(accruedThird)}.`,
       `Férias proporcionais: ${proportionalMonths}/12 avos desde o último aniversário aquisitivo = R$ ${money(proportionalVacation)}; terço = R$ ${money(proportionalThird)}.`,
       `Aviso-prévio: valor manual informado = R$ ${money(notice)}; não calculado pelo aplicativo.`,
       `Multa FGTS = saldo atualizado informado de R$ ${money(new Decimal(input.updatedFgtsBalance))} × 40% = R$ ${money(fgtsFine)}.`,
@@ -78,12 +78,12 @@ export function calculateLegalSeverance(raw: unknown) {
       `Empregado CLT mensalista, dispensa sem justa causa, remuneração mensal fixa de R$ ${money(salary)}; vínculo contínuo sem afastamentos.`,
       'A data de término informada deve refletir a data de extinção do contrato, incluindo eventual projeção do aviso já definida pelo usuário.',
       `Para saldo salarial, usa remuneração mensal ÷ ${monthDays} dias do mês × dias informados; a forma de proporcionalizar deve ser confirmada conforme a folha, instrumento coletivo e situação do vínculo.`,
-      'Períodos completos não gozados são considerados simples; períodos com prazo concessivo vencido podem ter pagamento em dobro e devem ser ajustados fora da ferramenta.',
+      'Informe o total de períodos completos não gozados e quantos desse total já estão sujeitos à dobra pelo vencimento do prazo concessivo.',
       'O saldo FGTS é fornecido pelo usuário já atualizado e acrescido de juros; a multa de 40% é estimada sobre esse valor (Lei 8.036/1990).',
       'Aviso-prévio, deduções, incidências, médias e demais parcelas não apuradas devem ser conferidos no TRCT/profissional; aviso é entrada manual com proveniência declarada.',
     ],
-    unsupportedCases: ['Remuneração variável, comissões, adicionais ou médias', 'Afastamentos, faltas que alterem férias e perda do direito', 'Férias vencidas com dobra do art. 137', 'Projeção/duração/indenização do aviso-prévio', 'Descontos, INSS/IRRF, dependentes e incidências', 'Outras modalidades de desligamento, doméstico, contrato a termo ou categorias especiais'],
-    warnings: ['Estimativa bruta parcial: não equivale a TRCT nem garante o valor final.', 'Informe os dias salariais e a data de término contratual com conferência no documento rescisório.', 'Confirme os períodos de férias não gozados e se algum período concessivo venceu; a ferramenta não calcula dobra.', 'Revise todas as verbas com profissional habilitado antes de tomar decisão.'],
+    unsupportedCases: ['Remuneração variável, comissões, adicionais ou médias', 'Afastamentos, faltas que alterem férias e perda do direito', 'Projeção/duração/indenização do aviso-prévio', 'Descontos, INSS/IRRF, dependentes e incidências', 'Outras modalidades de desligamento, doméstico, contrato a termo ou categorias especiais'],
+    warnings: ['Estimativa bruta parcial: não equivale a TRCT nem garante o valor final.', 'Informe os dias salariais e a data de término contratual com conferência no documento rescisório.', 'Confirme quais períodos de férias não foram gozados e quais já estão sujeitos à dobra.', 'Revise todas as verbas com profissional habilitado antes de tomar decisão.'],
     ruleReference: { jurisdiction: 'BR', consultedAt: brazilLaborRules2026.consultedAt, sources: ['https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm', 'https://www.planalto.gov.br/ccivil_03/leis/l4090.htm', 'https://www.planalto.gov.br/ccivil_03/leis/l8036compilada.htm', 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12506.htm'] },
   };
 }

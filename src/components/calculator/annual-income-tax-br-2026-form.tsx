@@ -31,7 +31,7 @@ export function AnnualIncomeTaxBr2026Form() {
         <input id={name} type="number" min="0" step="0.01" inputMode="decimal" {...form.register(name)} aria-invalid={!!form.formState.errors[name]} aria-describedby={form.formState.errors[name] ? `${name}-error` : undefined} />
         {form.formState.errors[name] && <small className="field-error" id={`${name}-error`} role="alert">{form.formState.errors[name]?.message}</small>}
       </div>)}
-      <div className="form-field"><label htmlFor="deductionMethod">Método de dedução anual</label><select id="deductionMethod" {...form.register('deductionMethod')}><option value="legal">Deduções legais (informe o total elegível)</option><option value="simplified">Desconto simplificado (20%, limitado)</option></select></div>
+      <div className="form-field"><label htmlFor="deductionMethod">Método de dedução anual</label><select id="deductionMethod" {...form.register('deductionMethod')}><option value="legal">Deduções legais (informe o total elegível)</option><option value="simplified">Desconto simplificado (20%, limitado)</option><option value="compare">Comparar e aplicar a maior dedução</option></select></div>
       <div className="form-actions"><button className="primary-button" type="submit">Calcular</button><button className="secondary-button" type="button" onClick={() => { form.reset(); setResult(null); setError(''); }}>Limpar</button></div>
     </form>
     <section className="result-panel" aria-live="polite"><span className="section-kicker">EXERCÍCIO 2027 · ANO-CALENDÁRIO 2026</span><h2>{result ? 'Estimativa calculada' : 'Seu resultado aparecerá aqui'}</h2>

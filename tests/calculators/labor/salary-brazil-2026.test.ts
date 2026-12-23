@@ -24,3 +24,13 @@ describe('Brazil employee net salary estimate for 2026', () => {
     expect(result.incomeTaxReduction2026).toBe('0.00');
   });
 });
+
+it('considera a pensão retida na dedução legal e no líquido', () => {
+  const input = { grossSalary: '8000', dependents: 0, otherLegalDeductions: '0', otherPayrollDeductions: '0', competence: '2026-10' };
+  const result = calculateBrazilSalaryNet2026({ ...input, deductibleAlimonyWithheld: '500' });
+  const withoutAlimony = calculateBrazilSalaryNet2026(input);
+  expect(result.inssContribution).toBe(withoutAlimony.inssContribution);
+  expect(result.deductibleAlimonyWithheld).toBe('500.00');
+  expect(Number(withoutAlimony.incomeTax) - Number(result.incomeTax)).toBeCloseTo(137.5);
+  expect(Number(withoutAlimony.netSalaryEstimate) - Number(result.netSalaryEstimate)).toBeCloseTo(362.5);
+});

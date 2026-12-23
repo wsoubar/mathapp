@@ -9,7 +9,7 @@ describe('IRPF anual BR 2026 / exercício 2027', () => {
     expect(result.taxableBase).toBe('90000.00');
     expect(result.estimatedAnnualTax).toBe('13845.34');
     expect(result.estimatedBalance).toBe('1845.34');
-    expect(result.rule.version).toBe('BR-IRPF-ANUAL-2026.1');
+    expect(result.rule.version).toBe('BR-IRPF-ANUAL-2026.2');
     expect(result.calculationMemory.length).toBeGreaterThan(4);
   });
   it('aplica redução que zera imposto na renda de até R$ 60 mil', () => {
@@ -29,4 +29,10 @@ describe('IRPF anual BR 2026 / exercício 2027', () => {
     expect(() => annualIncomeTaxBr2026Schema.parse({ ...base, taxableIncome: '1,234.00' })).toThrow();
     expect(() => annualIncomeTaxBr2026Schema.parse({ ...base, taxWithheld: '-1' })).toThrow();
   });
+});
+
+it('compara as deduções e bloqueia total inferior à renda tributável', () => {
+  expect(calculateAnnualIncomeTaxBr2026({ ...base, deductionMethod: 'compare' }).deductionMethod).toBe('simplified');
+  expect(calculateAnnualIncomeTaxBr2026({ ...base, eligibleDeductions: '18000', deductionMethod: 'compare' }).deductionMethod).toBe('legal');
+  expect(() => calculateAnnualIncomeTaxBr2026({ ...base, totalIncomeForThreshold: '99999' })).toThrow(/total de rendimentos/);
 });

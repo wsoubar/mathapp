@@ -48,6 +48,7 @@ const definitions: Record<string, { fields: Field[]; schema: z.ZodType; calculat
       { name: 'competence', label: 'Competência', type: 'select', defaultValue: '2026-10', options: Array.from({ length: 12 }, (_, index) => { const month = String(index + 1).padStart(2, '0'); return [`2026-${month}`, `${month}/2026`]; }) },
       { name: 'grossSalary', label: 'Salário bruto mensal (R$)', type: 'number', min: '0', step: '0.01', defaultValue: '5000' },
       { name: 'dependents', label: 'Dependentes para dedução do IRRF', type: 'number', min: '0', defaultValue: '0' },
+      { name: 'deductibleAlimonyWithheld', label: 'Pensão alimentícia dedutível retida na folha (R$)', type: 'number', min: '0', step: '0.01', defaultValue: '0', hint: 'Informe o valor já apurado e retido. Evite repetir o valor nas outras deduções ou descontos.' },
       { name: 'otherLegalDeductions', label: 'Outras deduções legais informadas (R$)', type: 'number', min: '0', step: '0.01', defaultValue: '0', hint: 'Informe apenas deduções elegíveis; o MathApp não confirma sua natureza legal.' },
       { name: 'otherPayrollDeductions', label: 'Outros descontos em folha (R$)', type: 'number', min: '0', step: '0.01', defaultValue: '0' },
     ],
@@ -59,6 +60,7 @@ const definitions: Record<string, { fields: Field[]; schema: z.ZodType; calculat
   'horas-extras': {
     fields: [
       { name: 'monthlySalary', label: 'Salário mensal (R$)', type: 'number', min: '0.01', step: '0.01', defaultValue: '5000' },
+      { name: 'hourlyWage', label: 'Valor-hora conhecido (R$)', type: 'number', min: '0.01', step: '0.01', defaultValue: '', hint: 'Se informado, este valor será usado como base da hora extra. Se ficar vazio, o cálculo usa o salário e o divisor.' },
       { name: 'monthlyHoursDivisor', label: 'Divisor mensal de horas', type: 'number', min: '0.01', step: '0.01', defaultValue: '', hint: 'Confira o divisor aplicável no contrato, na jornada e na norma coletiva.' },
       { name: 'overtimeHours', label: 'Quantidade de horas extras', type: 'number', min: '0', step: '0.01', defaultValue: '2' },
       { name: 'premiumPercent', label: 'Adicional (%) — mínimo 50%', type: 'number', min: '50', step: '0.01', defaultValue: '50' },
@@ -88,7 +90,12 @@ function toInput(slug: string, values: FormValues) {
   if (slug === 'decimo-terceiro') return { ...values, referenceYear: Number(values.referenceYear) };
   if (slug === 'ferias-abono') return { ...values, unjustifiedAbsences: Number(values.unjustifiedAbsences), abonoDays: Number(values.abonoDays), lateVacationDays: Number(values.lateVacationDays) };
   if (slug === 'salario-liquido') return { ...values, dependents: Number(values.dependents) };
-  if (slug === 'horas-extras') return { wageMode: 'monthly', monthlySalary: values.monthlySalary, monthlyHoursDivisor: values.monthlyHoursDivisor, overtimeHours: values.overtimeHours, premiumPercent: values.premiumPercent };
+  if (slug === 'horas-extras') {
+    const common = { overtimeHours: values.overtimeHours, premiumPercent: values.premiumPercent };
+    return values.hourlyWage
+      ? { ...common, wageMode: 'hourly', hourlyWage: values.hourlyWage }
+      : { ...common, wageMode: 'monthly', monthlySalary: values.monthlySalary, monthlyHoursDivisor: values.monthlyHoursDivisor };
+  }
   return values;
 }
 

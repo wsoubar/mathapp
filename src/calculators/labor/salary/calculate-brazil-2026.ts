@@ -31,7 +31,8 @@ export function calculateBrazilSalaryNet2026(rawInput: unknown) {
   const gross = new Decimal(input.grossSalary);
   const inss = progressiveContribution(gross);
   const dependentsDeduction = new Decimal(input.dependents).mul(brazilPayrollRules2026.irrf.dependentDeduction);
-  const legalDeductions = inss.plus(dependentsDeduction).plus(input.otherLegalDeductions);
+  const alimony = cents(new Decimal(input.deductibleAlimonyWithheld));
+  const legalDeductions = inss.plus(dependentsDeduction).plus(input.otherLegalDeductions).plus(alimony);
   const simplified = new Decimal(brazilPayrollRules2026.irrf.simplifiedDeduction);
   const selectedDeduction = Decimal.max(legalDeductions, simplified);
   const taxableBase = Decimal.max(gross.minus(selectedDeduction), 0);
@@ -46,7 +47,7 @@ export function calculateBrazilSalaryNet2026(rawInput: unknown) {
   }
   const irrf = cents(Decimal.max(preliminaryTax.minus(taxReduction), 0));
   const otherPayrollDeductions = cents(new Decimal(input.otherPayrollDeductions));
-  const net = cents(gross.minus(inss).minus(irrf).minus(otherPayrollDeductions));
+  const net = cents(gross.minus(inss).minus(irrf).minus(alimony).minus(otherPayrollDeductions));
 
   return {
     ruleVersion: brazilPayrollRules2026.version,
@@ -58,14 +59,15 @@ export function calculateBrazilSalaryNet2026(rawInput: unknown) {
     incomeTaxBefore2026Reduction: money(preliminaryTax),
     incomeTaxReduction2026: money(taxReduction),
     incomeTax: money(irrf),
+    deductibleAlimonyWithheld: money(alimony),
     otherPayrollDeductions: money(otherPayrollDeductions),
     netSalaryEstimate: money(net),
     calculationMemory: [
       `INSS progressivo da competência ${input.competence}, limitado ao teto de R$ ${brazilPayrollRules2026.inss.ceiling}: R$ ${money(inss)}.`,
-      `Dedução legal informada = INSS + dependentes (${input.dependents} × R$ ${brazilPayrollRules2026.irrf.dependentDeduction}) + outras deduções informadas = R$ ${money(legalDeductions)}.`,
+      `Dedução legal informada = INSS + dependentes (${input.dependents} × R$ ${brazilPayrollRules2026.irrf.dependentDeduction}) + pensão dedutível retida (R$ ${money(alimony)}) + outras deduções informadas = R$ ${money(legalDeductions)}.`,
       `Foi selecionada a maior entre a dedução legal informada e o desconto simplificado de R$ ${brazilPayrollRules2026.irrf.simplifiedDeduction}; base do IRRF = R$ ${money(taxableBase)}.`,
       `IRRF pela tabela progressiva antes da redução de 2026 = R$ ${money(preliminaryTax)}; redução calculada sobre a renda tributável mensal informada = R$ ${money(taxReduction)}; IRRF estimado = R$ ${money(irrf)}.`,
-      `Líquido estimado = bruto − INSS − IRRF − outros descontos informados = R$ ${money(net)}. Rubricas arredondadas a centavos pelo método half-up.`,
+      `Líquido estimado = bruto − INSS − IRRF − pensão retida − outros descontos informados = R$ ${money(net)}. Rubricas arredondadas a centavos pelo método half-up.`,
     ],
     assumptions: [
       'Aplicável apenas a empregado, empregado doméstico ou trabalhador avulso com uma única remuneração mensal informada e às regras de 2026.',
@@ -75,7 +77,8 @@ export function calculateBrazilSalaryNet2026(rawInput: unknown) {
       'Valores são estimativas e não substituem a apuração da folha pelo empregador ou sistema oficial.',
     ],
     warnings: [
-      'Não contempla múltiplos vínculos, pensão alimentícia, previdência complementar, rendimentos isentos, dependente maior de 65 anos, decisões judiciais ou situações especiais.',
+      'Não contempla múltiplos vínculos, cálculo da pensão a partir da decisão, rendimentos isentos ou situações especiais.',
+      'Informe apenas a pensão dedutível já apurada e retida na folha. Evite duplicar a pensão em outros campos e confirme a elegibilidade do dependente e do alimentando.',
       'Parâmetros oficiais versionados para 2026; para outra competência, o cálculo é recusado até que a versão correspondente seja validada e adicionada.',
     ],
     ruleReferences: {

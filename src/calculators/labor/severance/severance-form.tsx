@@ -6,7 +6,7 @@ import { calculateLegalSeverance } from './calculate-legal';
 import { legalSeveranceSchema } from './legal-schema';
 import { PrintResultButton } from '@/components/calculator/print-result-button';
 
-const initial = { admissionDate: '', terminationDate: '', salaryDaysInFinalMonth: '0', monthlyRemuneration: '', unpaidAcquiredVacationPeriods: '0', updatedFgtsBalance: '0', noticeAmountManual: '0', noticeSourceName: 'Não informado', noticeSourceUrl: 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12506.htm' };
+const initial = { admissionDate: '', terminationDate: '', salaryDaysInFinalMonth: '0', monthlyRemuneration: '', unpaidAcquiredVacationPeriods: '0', doubleVacationPeriods: '0', updatedFgtsBalance: '0', noticeAmountManual: '0', noticeSourceName: 'Não informado', noticeSourceUrl: 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12506.htm' };
 type Values = typeof initial;
 const currency = (value: string) => `R$ ${value}`;
 export function SeveranceForm() {
@@ -16,7 +16,7 @@ export function SeveranceForm() {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(''); setResult(null);
     try {
-      const parsed = legalSeveranceSchema.parse({ ...values, salaryDaysInFinalMonth: Number(values.salaryDaysInFinalMonth), unpaidAcquiredVacationPeriods: Number(values.unpaidAcquiredVacationPeriods) });
+      const parsed = legalSeveranceSchema.parse({ ...values, salaryDaysInFinalMonth: Number(values.salaryDaysInFinalMonth), unpaidAcquiredVacationPeriods: Number(values.unpaidAcquiredVacationPeriods), doubleVacationPeriods: Number(values.doubleVacationPeriods) });
       setResult(calculateLegalSeverance(parsed));
     } catch (caught) { setError(caught instanceof z.ZodError ? caught.issues[0]?.message ?? 'Confira os dados.' : caught instanceof Error ? caught.message : 'Não foi possível calcular.'); }
   }
@@ -33,10 +33,11 @@ export function SeveranceForm() {
       {field('terminationDate', 'Data de término do contrato', { type: 'date', hint: 'Informe a data final do vínculo incluindo eventual projeção de aviso já definida por você.' })}
       {field('monthlyRemuneration', 'Remuneração mensal fixa (R$)', { hint: 'Sem médias de comissões, adicionais ou parcelas variáveis.' })}
       {field('salaryDaysInFinalMonth', 'Dias de salário devidos no mês final', { hint: 'Informe os dias apurados; confirme a contagem no documento rescisório.' })}
-      {field('unpaidAcquiredVacationPeriods', 'Períodos completos de férias adquiridos e ainda não gozados', { hint: 'Informe a quantidade. Períodos com concessivo vencido podem ter dobra, não calculada aqui.' })}
+      {field('unpaidAcquiredVacationPeriods', 'Períodos completos de férias adquiridos e ainda não gozados', { hint: 'Inclua neste total os períodos completos sujeitos à dobra.' })}
       {field('updatedFgtsBalance', 'Saldo FGTS do vínculo atualizado e acrescido de juros (R$)', { hint: 'Use o saldo para fins rescisórios do extrato/FGTS Digital; não use depósitos sem atualização.' })}
       <h3>Aviso-prévio (entrada manual)</h3>
       <p>A duração e os efeitos do aviso variam. Informe o valor já apurado; a ferramenta não o calcula.</p>
+      {field('doubleVacationPeriods', 'Desse total, períodos completos sujeitos à dobra', { hint: 'Informe a quantidade com prazo concessivo vencido, já incluída no total acima.' })}
       {field('noticeAmountManual', 'Valor de aviso-prévio informado (R$)')}
       {field('noticeSourceName', 'Documento/fonte do valor do aviso', { type: 'text' })}
       {field('noticeSourceUrl', 'URL HTTPS da fonte do aviso', { type: 'url' })}

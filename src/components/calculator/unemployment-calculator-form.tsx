@@ -7,7 +7,7 @@ import { unemploymentEstimateSchema } from '@/calculators/labor/unemployment/sch
 import type { UnemploymentEstimateOutput } from '@/calculators/labor/unemployment/types';
 import { PrintResultButton } from './print-result-button';
 
-const defaults = { requestNumber: '1', salary1: '', salary2: '', salary3: '', monthsWorked36: '12', monthsWorkedRequiredWindow: '12', dismissalWithoutCause: 'true', currentlyUnemployed: 'true', hasSufficientOwnIncome: 'false', receivesDisqualifyingBenefit: 'false' };
+const defaults = { applicationDate: '', requestNumber: '1', salary1: '', salary2: '', salary3: '', monthsWorked36: '12', monthsWorkedRequiredWindow: '12', dismissalWithoutCause: 'true', currentlyUnemployed: 'true', hasSufficientOwnIncome: 'false', receivesDisqualifyingBenefit: 'false' };
 const yesNo = [['true', 'Sim'], ['false', 'Não']] as const;
 
 export function UnemploymentCalculatorForm() {
@@ -17,6 +17,7 @@ export function UnemploymentCalculatorForm() {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(''); setResult(null);
     try {
+      if (!values.applicationDate) throw new Error('Informe a data do requerimento para verificar a tabela.');
       const parsed = unemploymentEstimateSchema.parse({
         ...values,
         monthsWorked36: Number(values.monthsWorked36),
@@ -36,8 +37,9 @@ export function UnemploymentCalculatorForm() {
   return <div className="calculator-layout">
     <form className="calculator-form" onSubmit={submit} noValidate>
       <h2>Seus dados</h2>
+      <div className="form-field"><label htmlFor="unemployment-applicationDate">Data do requerimento</label><input id="unemployment-applicationDate" type="date" min="2026-01-11" max="2026-12-31" value={values.applicationDate} onChange={(event) => setValues({ ...values, applicationDate: event.target.value })} /></div>
       {select('requestNumber', 'Número desta solicitação', [['1', 'Primeira'], ['2', 'Segunda'], ['3', 'Terceira ou posterior']])}
-      {number('salary1', 'Salário do mês mais recente (R$)', '0.01', '0.01')}{number('salary2', 'Salário do mês anterior (R$)', '0.01', '0.01')}{number('salary3', 'Salário do terceiro mês anterior (R$)', '0.01', '0.01')}
+      {number('salary1', 'Salário do mês mais recente (R$)', '0.01', '0.01')}{number('salary2', 'Salário do mês anterior, se disponível (R$)', '0.01', '0.01')}{number('salary3', 'Terceiro salário anterior, se disponível (R$)', '0.01', '0.01')}
       {number('monthsWorked36', 'Meses computáveis trabalhados nos últimos 36 meses', '0', '1', 'Não conte vínculos já usados em período aquisitivo anterior.')}
       {number('monthsWorkedRequiredWindow', 'Meses com salário na janela da solicitação', '0', '1', 'Janela: 18 meses (1ª), 12 meses (2ª) ou 6 meses (3ª ou posterior).')}
       {select('dismissalWithoutCause', 'Dispensado sem justa causa?', yesNo)}{select('currentlyUnemployed', 'Está desempregado no momento do requerimento?', yesNo)}{select('hasSufficientOwnIncome', 'Possui renda própria suficiente para sua manutenção e da família?', yesNo)}{select('receivesDisqualifyingBenefit', 'Recebe benefício previdenciário continuado que impede a concessão?', yesNo)}
