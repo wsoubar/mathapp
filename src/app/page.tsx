@@ -1,5 +1,6 @@
 'use client';
 
+import { AppVersion } from '@/components/app-version';
 import { useMemo, useState, type FormEvent, type MouseEvent } from 'react';
 import { ArrowRight, Calculator, CarFront, BriefcaseBusiness, Wallet, Wrench, Search } from 'lucide-react';
 import Link from 'next/link';
@@ -141,6 +142,6 @@ export default function Home() {
 
       <section id="sobre" className="trust-banner"><Calculator /><div><h2>Transparência em cada etapa</h2><p>Veja como chegamos ao resultado, com premissas e métodos explicados de forma simples.</p></div></section>
     </main>
-    <footer className="site-footer"><Link className="brand" href="/#inicio" onClick={returnToStart}>math<span className="brand-accent">app</span></Link><p>Simulações informativas. Os resultados não substituem orientação profissional ou cálculos oficiais.</p><span>© MathApp</span></footer>
+    <footer className="site-footer"><Link className="brand" href="/#inicio" onClick={returnToStart}>math<span className="brand-accent">app</span></Link><p>Simulações informativas. Os resultados não substituem orientação profissional ou cálculos oficiais.</p><span>© MathApp · <AppVersion /></span></footer>
   </>;
 }
