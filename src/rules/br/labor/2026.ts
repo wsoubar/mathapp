@@ -3,11 +3,14 @@ export const brazilLaborRules2026 = {
   version: 'BR-TRABALHISTA-2026.1',
   consultedAt: '2026-10-25',
   thirteenth: {
+    version: 'BR-13-2026.2',
+    consultedAt: '2026-12-22',
     validFrom: '1962-07-26',
-    source: 'Lei 4.090/1962, art. 1º; Lei 4.749/1965',
+    source: 'Lei 4.090/1962, art. 1º; Lei 4.749/1965; Decreto 10.854/2021, arts. 76 e 77',
     urls: [
       'https://www.planalto.gov.br/ccivil_03/leis/l4090.htm',
       'https://www.planalto.gov.br/ccivil_03/leis/l4749.htm',
+      'https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/decreto/d10854.htm#art77',
     ],
     fractionDaysToCountMonth: 15,
   },
@@ -45,14 +48,18 @@ export const brazilLaborRules2026 = {
     limitations: 'Divisor e adicional acima do mínimo dependem da jornada e de acordo/convenção aplicável. EC 141/2026 prevê transição de jornada semanal; conferir a data de cálculo e a categoria antes de inferir divisor.',
   },
   fgts: {
+    version: 'BR-FGTS-2026.2',
+    consultedAt: '2026-12-22',
     validFrom: '1990-05-14',
-    source: 'Lei 8.036/1990, arts. 15 e 18; LC 150/2015, art. 22',
+    source: 'Lei 8.036/1990, arts. 15 e 18; CLT, art. 484-A; LC 150/2015, arts. 22 e 34',
     urls: [
       'https://www.planalto.gov.br/ccivil_03/leis/l8036compilada.htm',
       'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp150.htm',
+      'https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm#art484a',
     ],
     ratesPercent: { general: '8', apprentice: '2', domestic: '8', domesticCompensationReserve: '3.2' },
     noCauseTerminationFinePercent: '40',
+    mutualAgreementFinePercent: '20',
     limitations: 'A multa de 40% usa depósitos feitos durante o vínculo atualizados e acrescidos de juros. Para doméstico há recolhimento de reserva compensatória de 3,2% em regime próprio; não aplicar multa de 40% automaticamente.',
   },
 } as const;

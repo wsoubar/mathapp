@@ -24,3 +24,19 @@ describe('legal 13th estimate, fixed monthly pay', () => {
     expect(() => calculateLegalThirteenth({ admissionDate: '2027-01-01', referenceYear: 2026, decemberRemuneration: '3000', advancePaid: '0' })).toThrow();
   });
 });
+
+it('apura parcelas variáveis provisória e final e o saldo após o adiantamento', () => {
+  const result = calculateLegalThirteenth({
+    admissionDate: '2026-01-01',
+    referenceYear: 2026,
+    decemberRemuneration: '3000',
+    advancePaid: '1500',
+    variableThroughNovember: '11000',
+    variableDecember: '2200',
+  });
+
+  expect(result.provisionalGrossEstimate).toBe('4000.00');
+  expect(result.grossEstimate).toBe('4100.00');
+  expect(result.januaryAdjustmentEstimate).toBe('100.00');
+  expect(result.estimatedBalance).toBe('2600.00');
+});

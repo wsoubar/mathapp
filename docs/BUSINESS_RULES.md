@@ -32,11 +32,11 @@ O MathApp fornece simulações informativas; não substituir cálculo oficial, c
 
 Consulta de fontes oficiais registrada em 2026-10-25; isso não constitui revisão jurídica/contábil independente. Os parâmetros carregados estão em `src/rules/br/labor/2026.ts` e as limitações detalhadas em [`LEGAL_RULES_STATUS.md`](LEGAL_RULES_STATUS.md).
 
-- **13º:** conta avos por data de admissão e critério de pelo menos 15 dias no mês. A página calcula apenas remuneração mensal fixa e vínculo ativo até dezembro; não estima desligamento, afastamentos, médias variáveis ou descontos.
+- **13º:** conta avos por data de admissão e critério de pelo menos 15 dias no mês. Para vínculo contínuo e ativo até dezembro, estima parcelas fixas e variáveis, saldo bruto após adiantamento informado e diferença de revisão em janeiro. Desligamento, afastamentos e descontos ficam fora do escopo.
 - **Férias/abono:** usa as faixas de dias por faltas injustificadas previstas na CLT e limita abono a 1/3. Restrito a período completo e remuneração mensal fixa; afastamentos e demais exceções não são inferidos.
 - **Salário líquido:** versão `BR-FOLHA-2026.1`, limitada às competências de 2026 e a uma remuneração mensal de empregado, doméstico ou avulso. Usa tabelas versionadas de INSS/IRRF, compara deduções informadas com desconto simplificado e aplica a redução de IRRF de 2026. Não cobre múltiplos vínculos nem outras situações especiais.
 - **Horas extras:** valida o piso de adicional de 50%; divisor e adicional superior precisam ser informados conforme jornada e norma aplicáveis. A transição semanal da EC 141/2026 está documentada, mas não é usada para inferir divisor.
-- **FGTS:** estima depósito mensal pela categoria (regra geral, aprendiz ou doméstico). A multa de 40% só pode ser estimada a partir do saldo de depósitos atualizado e informado pelo usuário; no vínculo doméstico, o recolhimento de 3,2% é mostrado como reserva compensatória separada.
+- **FGTS:** estima o depósito por categoria, com entradas separadas para remuneração mensal e parcela do 13º sujeita à incidência na competência. Estima multa de 40% na dispensa sem justa causa e de 20% na extinção por acordo do art. 484-A da CLT, usando a base para fins rescisórios informada. Para trabalho doméstico, apresenta a reserva compensatória mensal de 3,2% e não aplica a multa do regime geral. A ferramenta não classifica rubricas nem calcula o valor disponível para saque.
 
 As páginas trabalhistas estão marcadas `noindex`, não entram no sitemap e ainda dependem de revisão independente antes de serem publicadas/indexadas como calculadoras legais.
 

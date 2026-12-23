@@ -21,3 +21,17 @@ describe('legal FGTS estimate', () => {
     expect(calculateLegalFgts({ ...common, category: 'general', termination: 'without-cause' }).terminationFineEstimate).toBeNull();
   });
 });
+
+it('soma a base do 13º e calcula a multa na extinção por acordo', () => {
+  const result = calculateLegalFgts({
+    competence: '2026-12',
+    category: 'general',
+    remunerationBase: '5000',
+    thirteenthBase: '1500',
+    termination: 'mutual-agreement',
+    updatedDepositBalance: '10000',
+  });
+
+  expect(result.monthlyDepositEstimate).toBe('520.00');
+  expect(result.terminationFineEstimate).toBe('2000.00');
+});

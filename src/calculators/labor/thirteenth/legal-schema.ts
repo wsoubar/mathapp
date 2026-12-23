@@ -11,9 +11,15 @@ export const legalThirteenthSchema = z.object({
   referenceYear: z.number().int().min(2000).max(2100),
   decemberRemuneration: decimal,
   advancePaid: decimal,
+  variableThroughNovember: decimal.default('0'),
+  variableDecember: decimal.default('0'),
 }).superRefine((input, context) => {
-  if (!Number.isFinite(Number(input.decemberRemuneration)) || Number(input.decemberRemuneration) <= 0) {
-    context.addIssue({ code: 'custom', path: ['decemberRemuneration'], message: 'Informe uma remuneração maior que zero.' });
+  const amounts = [input.decemberRemuneration, input.variableThroughNovember, input.variableDecember];
+  if (!amounts.some((value) => /[1-9]/.test(value))) {
+    context.addIssue({ code: 'custom', path: ['decemberRemuneration'], message: 'Informe uma remuneração fixa ou variável maior que zero.' });
+  }
+  if (input.admissionDate > `${input.referenceYear}-11-30` && /[1-9]/.test(input.variableThroughNovember)) {
+    context.addIssue({ code: 'custom', path: ['variableThroughNovember'], message: 'A admissão ocorreu após novembro no ano de referência.' });
   }
   if (Number(input.admissionDate.slice(0, 4)) > input.referenceYear) {
     context.addIssue({ code: 'custom', path: ['admissionDate'], message: 'A admissão deve ocorrer até o ano de referência.' });

@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <CalculatorPage title="Estimativa de depósito e multa do FGTS" description="Calcule o depósito mensal por categoria. Para estimar a multa de 40%, informe o saldo de depósitos atualizado com juros conforme o extrato da conta vinculada." slug="fgts" category="Trabalhista" labor />;
+  return <CalculatorPage title="Estimativa de depósito e multa do FGTS" description="Calcule o depósito mensal por categoria. Para estimar a multa por dispensa sem justa causa ou extinção por acordo, informe a base do FGTS para fins rescisórios do vínculo." slug="fgts" category="Trabalhista" labor />;
 }
