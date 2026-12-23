@@ -1,6 +1,7 @@
 'use client';
+import { NumericInput } from '@/components/calculator/numeric-input';
 import { useState } from 'react';
-import { useForm, type Resolver } from 'react-hook-form';
+import { Controller, useForm, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { annualIncomeTaxBr2026Schema, type AnnualIncomeTaxBr2026Input } from '@/calculators/income-tax/br-2026-schema';
 import { calculateAnnualIncomeTaxBr2026 } from '@/calculators/income-tax/calculate-br-2026';
@@ -28,7 +29,7 @@ export function AnnualIncomeTaxBr2026Form() {
       <h2>Seus dados</h2>
       {fields.map(([name, label]) => <div className="form-field" key={name}>
         <label htmlFor={name}>{label}</label>
-        <input id={name} type="number" min="0" step="0.01" inputMode="decimal" {...form.register(name)} aria-invalid={!!form.formState.errors[name]} aria-describedby={form.formState.errors[name] ? `${name}-error` : undefined} />
+        <Controller control={form.control} name={name} render={({ field }) => <NumericInput id={name} name={field.name} kind="money" ref={field.ref} value={field.value} onValueChange={field.onChange} onBlur={field.onBlur} aria-invalid={!!form.formState.errors[name]} aria-describedby={form.formState.errors[name] ? `${name}-error` : undefined} />} />
         {form.formState.errors[name] && <small className="field-error" id={`${name}-error`} role="alert">{form.formState.errors[name]?.message}</small>}
       </div>)}
       <div className="form-field"><label htmlFor="deductionMethod">Método de dedução anual</label><select id="deductionMethod" {...form.register('deductionMethod')}><option value="legal">Deduções legais (informe o total elegível)</option><option value="simplified">Desconto simplificado (20%, limitado)</option><option value="compare">Comparar e aplicar a maior dedução</option></select></div>

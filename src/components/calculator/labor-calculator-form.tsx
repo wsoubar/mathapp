@@ -1,5 +1,6 @@
 'use client';
 
+import { NumericInput, numericInteger } from '@/components/calculator/numeric-input';
 import { useState, type FormEvent } from 'react';
 import { z } from 'zod';
 import { calculateLegalFgts } from '@/calculators/labor/fgts/calculate-legal';
@@ -87,9 +88,9 @@ const definitions: Record<string, { fields: Field[]; schema: z.ZodType; calculat
 };
 
 function toInput(slug: string, values: FormValues) {
-  if (slug === 'decimo-terceiro') return { ...values, referenceYear: Number(values.referenceYear) };
-  if (slug === 'ferias-abono') return { ...values, unjustifiedAbsences: Number(values.unjustifiedAbsences), abonoDays: Number(values.abonoDays), lateVacationDays: Number(values.lateVacationDays) };
-  if (slug === 'salario-liquido') return { ...values, dependents: Number(values.dependents) };
+  if (slug === 'decimo-terceiro') return { ...values, referenceYear: numericInteger(values.referenceYear) };
+  if (slug === 'ferias-abono') return { ...values, unjustifiedAbsences: numericInteger(values.unjustifiedAbsences), abonoDays: numericInteger(values.abonoDays), lateVacationDays: numericInteger(values.lateVacationDays) };
+  if (slug === 'salario-liquido') return { ...values, dependents: numericInteger(values.dependents) };
   if (slug === 'horas-extras') {
     const common = { overtimeHours: values.overtimeHours, premiumPercent: values.premiumPercent };
     return values.hourlyWage
@@ -132,7 +133,7 @@ export function LaborCalculatorForm({ slug }: { slug: string }) {
       <h2>Seus dados</h2>
       {definition.fields.map((field) => <div className="form-field" key={field.name}>
         <label htmlFor={`labor-${field.name}`}>{field.label}</label>
-        {field.type === 'select' ? <select id={`labor-${field.name}`} value={values[field.name]} aria-invalid={Boolean(fieldErrors[field.name])} aria-describedby={fieldErrors[field.name] ? `labor-${field.name}-error` : field.hint ? `labor-${field.name}-hint` : undefined} onChange={(event) => setValues({ ...values, [field.name]: event.target.value })}>{field.options?.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select> : <input id={`labor-${field.name}`} type={field.type ?? 'number'} min={field.min} step={field.step ?? (field.type === 'date' ? undefined : '1')} value={values[field.name]} aria-invalid={Boolean(fieldErrors[field.name])} aria-describedby={fieldErrors[field.name] ? `labor-${field.name}-error` : field.hint ? `labor-${field.name}-hint` : undefined} onChange={(event) => setValues({ ...values, [field.name]: event.target.value })} />}
+        {field.type === 'select' ? <select id={`labor-${field.name}`} value={values[field.name]} aria-invalid={Boolean(fieldErrors[field.name])} aria-describedby={fieldErrors[field.name] ? `labor-${field.name}-error` : field.hint ? `labor-${field.name}-hint` : undefined} onChange={(event) => setValues({ ...values, [field.name]: event.target.value })}>{field.options?.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select> : field.type === 'date' ? <input id={`labor-${field.name}`} type="date" value={values[field.name]} aria-invalid={Boolean(fieldErrors[field.name])} aria-describedby={fieldErrors[field.name] ? `labor-${field.name}-error` : field.hint ? `labor-${field.name}-hint` : undefined} onChange={(event) => setValues({ ...values, [field.name]: event.target.value })} /> : <NumericInput id={`labor-${field.name}`} kind={field.name === 'referenceYear' ? 'year' : field.label.includes('R$') ? 'money' : field.label.includes('%') ? 'percentage' : field.step ? 'decimal' : 'integer'} value={values[field.name]} aria-invalid={Boolean(fieldErrors[field.name])} aria-describedby={fieldErrors[field.name] ? `labor-${field.name}-error` : field.hint ? `labor-${field.name}-hint` : undefined} onValueChange={(value) => setValues({ ...values, [field.name]: value })} />}
         {field.hint && <small id={`labor-${field.name}-hint`}>{field.hint}</small>}
         {fieldErrors[field.name] && <small id={`labor-${field.name}-error`} className="field-error" role="alert">{fieldErrors[field.name]}</small>}
       </div>)}

@@ -1,5 +1,6 @@
 'use client';
 
+import { NumericInput, numericInteger } from '@/components/calculator/numeric-input';
 import { useState, type FormEvent } from 'react';
 import { z } from 'zod';
 import { calculateUnemploymentEstimate } from '@/calculators/labor/unemployment/calculate';
@@ -20,8 +21,8 @@ export function UnemploymentCalculatorForm() {
       if (!values.applicationDate) throw new Error('Informe a data do requerimento para verificar a tabela.');
       const parsed = unemploymentEstimateSchema.parse({
         ...values,
-        monthsWorked36: Number(values.monthsWorked36),
-        monthsWorkedRequiredWindow: Number(values.monthsWorkedRequiredWindow),
+        monthsWorked36: numericInteger(values.monthsWorked36),
+        monthsWorkedRequiredWindow: numericInteger(values.monthsWorkedRequiredWindow),
         dismissalWithoutCause: values.dismissalWithoutCause === 'true',
         currentlyUnemployed: values.currentlyUnemployed === 'true',
         hasSufficientOwnIncome: values.hasSufficientOwnIncome === 'true',
@@ -33,15 +34,15 @@ export function UnemploymentCalculatorForm() {
     }
   }
   const select = (name: keyof typeof defaults, label: string, options: readonly (readonly [string, string])[]) => <div className="form-field" key={name}><label htmlFor={`unemployment-${name}`}>{label}</label><select id={`unemployment-${name}`} value={values[name]} onChange={(event) => setValues({ ...values, [name]: event.target.value })}>{options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}</select></div>;
-  const number = (name: keyof typeof defaults, label: string, min = '0', step = '1', hint?: string) => <div className="form-field" key={name}><label htmlFor={`unemployment-${name}`}>{label}</label><input id={`unemployment-${name}`} type="number" min={min} step={step} value={values[name]} onChange={(event) => setValues({ ...values, [name]: event.target.value })} />{hint && <small>{hint}</small>}</div>;
+  const number = (name: keyof typeof defaults, label: string, kind: 'money' | 'integer', hint?: string) => <div className="form-field" key={name}><label htmlFor={`unemployment-${name}`}>{label}</label><NumericInput id={`unemployment-${name}`} kind={kind} value={values[name]} onValueChange={(value) => setValues({ ...values, [name]: value })} aria-describedby={hint ? `unemployment-${name}-hint` : undefined} />{hint && <small id={`unemployment-${name}-hint`}>{hint}</small>}</div>;
   return <div className="calculator-layout">
     <form className="calculator-form" onSubmit={submit} noValidate>
       <h2>Seus dados</h2>
       <div className="form-field"><label htmlFor="unemployment-applicationDate">Data do requerimento</label><input id="unemployment-applicationDate" type="date" min="2026-01-11" max="2026-12-31" value={values.applicationDate} onChange={(event) => setValues({ ...values, applicationDate: event.target.value })} /></div>
       {select('requestNumber', 'Número desta solicitação', [['1', 'Primeira'], ['2', 'Segunda'], ['3', 'Terceira ou posterior']])}
-      {number('salary1', 'Salário do mês mais recente (R$)', '0.01', '0.01')}{number('salary2', 'Salário do mês anterior, se disponível (R$)', '0.01', '0.01')}{number('salary3', 'Terceiro salário anterior, se disponível (R$)', '0.01', '0.01')}
-      {number('monthsWorked36', 'Meses computáveis trabalhados nos últimos 36 meses', '0', '1', 'Não conte vínculos já usados em período aquisitivo anterior.')}
-      {number('monthsWorkedRequiredWindow', 'Meses com salário na janela da solicitação', '0', '1', 'Janela: 18 meses (1ª), 12 meses (2ª) ou 6 meses (3ª ou posterior).')}
+      {number('salary1', 'Salário do mês mais recente (R$)', 'money')}{number('salary2', 'Salário do mês anterior, se disponível (R$)', 'money')}{number('salary3', 'Terceiro salário anterior, se disponível (R$)', 'money')}
+      {number('monthsWorked36', 'Meses computáveis trabalhados nos últimos 36 meses', 'integer', 'Não conte vínculos já usados em período aquisitivo anterior.')}
+      {number('monthsWorkedRequiredWindow', 'Meses com salário na janela da solicitação', 'integer', 'Janela: 18 meses (1ª), 12 meses (2ª) ou 6 meses (3ª ou posterior).')}
       {select('dismissalWithoutCause', 'Dispensado sem justa causa?', yesNo)}{select('currentlyUnemployed', 'Está desempregado no momento do requerimento?', yesNo)}{select('hasSufficientOwnIncome', 'Possui renda própria suficiente para sua manutenção e da família?', yesNo)}{select('receivesDisqualifyingBenefit', 'Recebe benefício previdenciário continuado que impede a concessão?', yesNo)}
       <div className="form-actions"><button type="submit" className="primary-button">Calcular</button><button type="button" className="secondary-button" onClick={() => { setValues(defaults); setResult(null); setError(''); }}>Limpar</button></div>
     </form>

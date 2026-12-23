@@ -1,5 +1,6 @@
 'use client';
 
+import { NumericInput, numericInteger } from '@/components/calculator/numeric-input';
 import { useState, type FormEvent } from 'react';
 import { z } from 'zod';
 import { calculateLegalSeverance } from './calculate-legal';
@@ -16,14 +17,22 @@ export function SeveranceForm() {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(''); setResult(null);
     try {
-      const parsed = legalSeveranceSchema.parse({ ...values, salaryDaysInFinalMonth: Number(values.salaryDaysInFinalMonth), unpaidAcquiredVacationPeriods: Number(values.unpaidAcquiredVacationPeriods), doubleVacationPeriods: Number(values.doubleVacationPeriods) });
+      const parsed = legalSeveranceSchema.parse({ ...values, salaryDaysInFinalMonth: numericInteger(values.salaryDaysInFinalMonth), unpaidAcquiredVacationPeriods: numericInteger(values.unpaidAcquiredVacationPeriods), doubleVacationPeriods: numericInteger(values.doubleVacationPeriods) });
       setResult(calculateLegalSeverance(parsed));
     } catch (caught) { setError(caught instanceof z.ZodError ? caught.issues[0]?.message ?? 'Confira os dados.' : caught instanceof Error ? caught.message : 'Não foi possível calcular.'); }
   }
   function field(key: keyof Values, label: string, options: { type?: string; hint?: string } = {}) {
     const type = options.type ?? 'number';
-    const numeric = type === 'number';
-    return <div className="form-field" key={key}><label htmlFor={`sev-${key}`}>{label}</label><input id={`sev-${key}`} type={type} min={numeric ? '0' : undefined} step={numeric ? '0.01' : undefined} value={values[key]} onChange={(e) => setValues({ ...values, [key]: e.target.value })} aria-describedby={options.hint ? `sev-${key}-hint` : undefined} />{options.hint && <small id={`sev-${key}-hint`}>{options.hint}</small>}</div>;
+    const id = `sev-${key}`;
+    const describedBy = options.hint ? `${id}-hint` : undefined;
+    const onValueChange = (value: string) => setValues({ ...values, [key]: value });
+    return <div className="form-field" key={key}>
+      <label htmlFor={id}>{label}</label>
+      {type === 'number'
+        ? <NumericInput id={id} kind={label.includes('R$') ? 'money' : 'integer'} value={values[key]} onValueChange={onValueChange} aria-describedby={describedBy} />
+        : <input id={id} type={type} value={values[key]} onChange={(event) => onValueChange(event.target.value)} aria-describedby={describedBy} />}
+      {options.hint && <small id={describedBy}>{options.hint}</small>}
+    </div>;
   }
   return <div className="calculator-layout">
     <form className="calculator-form" onSubmit={submit} noValidate>
