@@ -15,12 +15,15 @@ export const brazilLaborRules2026 = {
     fractionDaysToCountMonth: 15,
   },
   vacation: {
+    version: 'BR-FERIAS-2026.2',
+    consultedAt: '2026-12-22',
     validFrom: '1988-10-05',
-    source: 'Constituição Federal, art. 7º, XVII; CLT, arts. 129-145',
+    source: 'Constituição Federal, art. 7º, XVII; CLT, arts. 129-145; Súmula 81 do TST',
     urls: [
       'https://www.planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm',
       'https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm',
     ],
+    supplementarySourceUrl: 'https://www.tst.jus.br/documents/d/guest/livrointernet-12-pdf#page=29',
     absenceBands: [
       { max: 5, days: 30 },
       { max: 14, days: 24 },

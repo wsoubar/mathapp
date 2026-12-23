@@ -33,9 +33,10 @@ const definitions: Record<string, { fields: Field[]; schema: z.ZodType; calculat
   },
   'ferias-abono': {
     fields: [
-      { name: 'monthlyRemuneration', label: 'Remuneração mensal de referência (R$)', type: 'number', min: '0.01', step: '0.01', defaultValue: '5000', hint: 'Use a remuneração fixa; médias de variáveis não são apuradas.' },
+      { name: 'monthlyRemuneration', label: 'Remuneração mensal de referência (R$)', type: 'number', min: '0.01', step: '0.01', defaultValue: '5000', hint: 'Inclua médias e adicionais aplicáveis já apurados.' },
       { name: 'unjustifiedAbsences', label: 'Faltas injustificadas no período aquisitivo', type: 'number', min: '0', defaultValue: '0' },
       { name: 'abonoDays', label: 'Dias convertidos em abono pecuniário', type: 'number', min: '0', defaultValue: '0' },
+      { name: 'lateVacationDays', label: 'Dias de descanso gozados fora do prazo', type: 'number', min: '0', defaultValue: '0', hint: 'Conte apenas os dias gozados depois do prazo legal de concessão.' },
     ],
     schema: legalVacationSchema,
     calculate: calculateLegalVacation,
@@ -85,7 +86,7 @@ const definitions: Record<string, { fields: Field[]; schema: z.ZodType; calculat
 
 function toInput(slug: string, values: FormValues) {
   if (slug === 'decimo-terceiro') return { ...values, referenceYear: Number(values.referenceYear) };
-  if (slug === 'ferias-abono') return { ...values, unjustifiedAbsences: Number(values.unjustifiedAbsences), abonoDays: Number(values.abonoDays) };
+  if (slug === 'ferias-abono') return { ...values, unjustifiedAbsences: Number(values.unjustifiedAbsences), abonoDays: Number(values.abonoDays), lateVacationDays: Number(values.lateVacationDays) };
   if (slug === 'salario-liquido') return { ...values, dependents: Number(values.dependents) };
   if (slug === 'horas-extras') return { wageMode: 'monthly', monthlySalary: values.monthlySalary, monthlyHoursDivisor: values.monthlyHoursDivisor, overtimeHours: values.overtimeHours, premiumPercent: values.premiumPercent };
   return values;

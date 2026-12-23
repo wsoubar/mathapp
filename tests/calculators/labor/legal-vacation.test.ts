@@ -24,3 +24,13 @@ describe('legal acquired-vacation estimate', () => {
     expect(() => calculateLegalVacation({ monthlyRemuneration: '3000', unjustifiedAbsences: 33, abonoDays: 0 })).toThrow();
   });
 });
+
+it('dobra apenas os dias de descanso gozados fora do prazo e inclui o terço correspondente', () => {
+  const input = { monthlyRemuneration: '3000', unjustifiedAbsences: 0, abonoDays: 10 };
+  const result = calculateLegalVacation({ ...input, lateVacationDays: 5 });
+  expect(result.vacationPay).toBe('2500.00');
+  expect(result.vacationThird).toBe('833.33');
+  expect(result.abonoPay).toBe('1000.00');
+  expect(result.grossEstimate).toBe('4666.66');
+  expect(() => calculateLegalVacation({ ...input, lateVacationDays: 21 })).toThrow();
+});
